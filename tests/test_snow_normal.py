@@ -65,7 +65,7 @@ def test_rate_classes_follow_the_percentile_and_little_is_unrated():
 
 def test_rate_with_too_small_a_pool_or_no_value_states_no_usual():
     assert sn.rate(3.0, np.arange(10.0), "swe") == {"now": 3.0, "usual": None, "pct": None, "cls": None, "little": False, "n": 10}
-    assert sn.rate(3.0, np.arange(16.0), "new7", min_pool=sn.MIN_POOL_NEW)["usual"] is not None
+    assert sn.rate(3.0, np.arange(13.0), "new7", min_pool=sn.MIN_POOL_NEW)["usual"] is not None
     assert sn.rate(None, np.arange(30.0), "swe")["now"] is None and sn.rate(float("nan"), np.arange(30.0), "swe")["cls"] is None
 
 

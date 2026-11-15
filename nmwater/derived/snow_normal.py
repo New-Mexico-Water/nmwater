@@ -18,7 +18,7 @@ from . import river_normal as rn
 BASELINE = (2004, 2025)                 # water years: the first complete SNODAS winter to the last complete one
 WINDOW_DAYS = 3
 MIN_POOL = 20                           # values in the pool before a usual is stated
-MIN_POOL_NEW = 15                       # new-snow totals pool a place's stations, and a year counts only when every one of them reported
+MIN_POOL_NEW = 12                       # new-snow totals pool a place's stations, and a year counts only when every one of them reported
 DAYS = 365
 BAND_KEYS = ("p10", "p25", "p50", "p75", "p90")
 BAND_Q = (10, 25, 50, 75, 90)

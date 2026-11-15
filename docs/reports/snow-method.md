@@ -40,7 +40,7 @@ Each value is compared with the same day in water years **2004 to 2025** (22 win
 
 - **The usual** for a date is the values on that day and three days either side in each of the 22 winters (water years run 1 October to 30 September; 29 February is left out so each has 365 days).
 - **The rating** is the mid-rank percentile of today's value among those, in the site's five classes: under the 10th percentile *much below normal*, 10th to 24th *below normal*, 25th to 75th *normal*, 76th to 90th *above normal*, 91st and up *much above normal*.
-- At least 20 values are needed to state a usual (15 for new snow, whose stations have fewer winters).
+- At least 20 values are needed to state a usual (12 for new snow, whose stations have fewer winters).
 - **Little snow.** When the value and the usual are both under a few hundredths of water (0.05 inch), half an inch of depth, or an inch of new snow, the exporter marks the place `little` and gives it no class: a few hundredths against a few hundredths says nothing. The same marking, and a minimum usual amount (`MIN_USUAL_IN`) below which a watershed is not rated, travel in the bundle so the site and any other user apply them the same way.
 - **Percent of usual** is stated only above a larger usual amount (1 inch of water, 5 inches of depth, 10 inches of season new snow) because a percent of almost nothing is noise.
 
@@ -53,7 +53,7 @@ SNOTEL stations (30 in New Mexico) report snow depth and snow water, but not sno
 The water condition is what separates a storm from sensor jitter: counting depth rises alone gave 220 to 440 inches of phantom snow a winter at some stations before the floor was added. A day with no reading, or none the day before, is unknown, never zero.
 
 - **Windows:** the day, the last seven days, and the winter so far (since 1 October). A total needs 85% of its days.
-- **Rating:** the mean total over a place's stations, against the same stations' totals on the same dates in each winter. A station counts only with at least 15 winters of record (the number of winters a place's pool needs), and a year counts only if every counted station reported, so a place whose snowiest station has a short record is rated on the years that station has. A station with fewer winters shows its own figures in the station table but is left out of the place's figure and rating.
+- **Rating:** the mean total over a place's stations, against the same stations' totals on the same dates in each winter. A station counts only with at least 12 winters of record (the number of winters a place's pool needs), and a year counts only if every counted station reported, so a place whose snowiest station has a short record is rated on the years that station has. A station with fewer winters shows its own figures in the station table but is left out of the place's figure and rating.
 - **Which places have it:** only a watershed or range that contains a station. Others show no new-snow figure.
 - **What it is not:** a measurement of snowfall. Snow settles, melts and blows, so a total undercounts what a board would have caught; the check against observers found it at about two-thirds of what they measured, seeing half of their snow days, while the stations sit higher where more falls ([the full comparison](new-snow-estimate.md)).
 
