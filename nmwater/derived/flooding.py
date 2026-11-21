@@ -10,7 +10,10 @@ readings in a row, about half an hour apart, are at or above it.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
+import yaml
 
 CATEGORIES = ("action", "minor", "moderate", "major")
 FLOODING = ("minor", "moderate", "major")           # "action" is below flooding: it is not announced as flooding
@@ -74,6 +77,7 @@ def read(con, now: pd.Timestamp, days: int = WINDOW_DAYS) -> tuple[pd.DataFrame,
         th = con.sql("SELECT * FROM flood_thresholds").df()
     except Exception:           # a catalog built before the thresholds were fetched has no such table
         th = pd.DataFrame()
+    th = th[~th["site_uid"].isin(disabled())] if not th.empty else th        # a gauge switched off by hand (and why) is not checked at all
     if th.empty:
         return th, pd.DataFrame(columns=["site_uid", "time", "stage", "flow"])
     since = (now - pd.Timedelta(days=days)).to_pydatetime()
@@ -86,6 +90,18 @@ def read(con, now: pd.Timestamp, days: int = WINDOW_DAYS) -> tuple[pd.DataFrame,
         GROUP BY 1, 2""", [since]).df()
     obs["time"] = pd.to_datetime(obs["time"], utc=True)
     return th, obs
+
+
+DISABLED_FILE = Path(__file__).resolve().parents[2] / "catalog" / "flood_gauges_disabled.yaml"
+
+
+def disabled(path: Path | None = None) -> set[str]:
+    """The site_uids of the gauges the site does not report from (catalog/flood_gauges_disabled.yaml, with the reason for each). A missing file means none."""
+    path = path or DISABLED_FILE
+    try:
+        return {g["nwps_id"] for g in (yaml.safe_load(path.read_text()) or {}).get("gauges", [])}
+    except FileNotFoundError:
+        return set()
 
 
 FRESH = pd.Timedelta(hours=6)       # a gauge whose last reading is older than this is not said to be in flood now: its last word may be a day old

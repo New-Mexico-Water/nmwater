@@ -90,3 +90,21 @@ def test_only_the_last_three_days_of_readings_are_read():
         con.execute("INSERT INTO observations_clean VALUES ('nwps:A', 'nwps', ?, 'stage', 9.0)", [(now - pd.Timedelta(hours=hours)).to_pydatetime()])
     th, obs = fl.read(con, now)
     assert len(th) == 1 and len(obs) == 3
+
+
+def test_a_gauge_on_the_disabled_list_is_not_checked_and_cannot_start_the_band(tmp_path, monkeypatch):
+    """catalog/flood_gauges_disabled.yaml: a gauge known to read wrong is left out of the checked gauges altogether, so nothing it says reaches the home page."""
+    import duckdb
+
+    f = tmp_path / "off.yaml"
+    f.write_text("gauges:\n  - {nwps_id: 'nwps:BAD', name: Bad, since: 2026-11-21, review: 2026-12-05, reason: stuck high}\n")
+    assert fl.disabled(f) == {"nwps:BAD"} and fl.disabled(tmp_path / "none.yaml") == set()
+    monkeypatch.setattr(fl, "DISABLED_FILE", f)
+    con = duckdb.connect()
+    con.execute("CREATE TABLE flood_thresholds (site_uid VARCHAR, lid VARCHAR)")
+    con.execute("INSERT INTO flood_thresholds VALUES ('nwps:BAD', 'BAD'), ('nwps:OK', 'OK')")
+    con.execute("CREATE TABLE observations_clean (site_uid VARCHAR, source VARCHAR, variable VARCHAR, datetime_utc TIMESTAMPTZ, value DOUBLE)")
+    con.execute("INSERT INTO observations_clean VALUES ('nwps:BAD', 'nwps', 'stage', '2026-11-21 10:00:00+00', 9.0), ('nwps:OK', 'nwps', 'stage', '2026-11-21 10:00:00+00', 2.0)")
+    th, obs = fl.read(con, pd.Timestamp("2026-11-21 12:00:00", tz="UTC"))
+    assert list(th["site_uid"]) == ["nwps:OK"]
+    assert set(obs["site_uid"]) <= {"nwps:OK", "nwps:BAD"}

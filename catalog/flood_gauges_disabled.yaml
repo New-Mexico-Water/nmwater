@@ -1,0 +1,19 @@
+# Flood gauges the site does not report from, for now (nmwater/derived/flooding.py reads this file).
+#
+# The site announces flooding from the National Weather Service's own flood categories and sets no thresholds of its own, so it cannot tell a faulty sensor from a flood.
+# When a gauge's readings are known or strongly suspected to be wrong, list it here with the evidence. A listed gauge is not checked, not counted among the gauges checked and
+# never reaches the home page's flood band. Remove the entry when the Weather Service has fixed the gauge. Review each entry at its `review` date.
+#
+#   nwps_id   the site_uid in the archive (nwps:<lid>)
+#   reason    what is wrong, with the numbers
+#   since     the day it was disabled
+#   review    the day to look again
+gauges:
+  - nwps_id: nwps:MNRC2
+    name: Mancos River near Mancos, Colorado
+    since: 2026-11-21
+    review: 2026-12-05
+    reason: >-
+      After the 30 October flood (peak 8.77 ft) the stage did not return to its summer level of 3.3 to 3.7 ft but has stayed at 6.2 to 6.7 ft for three weeks, above the minor flood
+      stage of 6.0 ft, with readings as low as 1.3 ft at the flood. The Weather Service's own forecast for the gauge on 21 November was 4 ft and 51 cfs against an observed
+      6.4 ft and 1,110 cfs. A river at about 50 cfs does not read 1,100 cfs for weeks: the sensor or its datum probably moved in the flood. Not yet confirmed with the Weather Service.
