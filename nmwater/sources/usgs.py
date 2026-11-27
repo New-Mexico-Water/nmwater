@@ -533,7 +533,7 @@ class USGS(Source):
         # genuinely discontinued and keep their end date.
         ends = [date.fromisoformat(ent["end"][:10]) for _, inv in inventories
                 for ent in inv.get("uv", []) + inv.get("iv", []) if ent.get("end")]
-        catalog_as_of = max(ends) if ends else today
+        catalog_as_of = max((d for d in ends if d <= today), default=today)      # one end date in the future must not make every other series look stopped (the Corps catalog did that)
         active_after = catalog_as_of - timedelta(days=int(self.opt("continuous_active_days", 30)))
         jobs: list[tuple[str, str, date, date]] = []
         for sid, inv in inventories:

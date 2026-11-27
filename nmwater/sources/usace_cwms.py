@@ -53,6 +53,19 @@ WINDOW_DAYS = {"5min": 366, "15min": 366, "30min": 366, "instant": 366, "hourly"
 EARLIEST = date(1930, 1, 1)
 
 
+ACTIVE_DAYS = 400          # a series the catalog says ended longer ago than this is not asked for beyond that end
+SILENT_DAYS = 3            # a catch-up at least this long that stores nothing is an error
+
+
+def window_end(latest: str | None, today: date, active_days: int = ACTIVE_DAYS) -> date:
+    """The day to fetch a series up to (exclusive), from the catalog's latest-time for it: today for a series that ended within `active_days` of today (or has no end, or one in
+    the future, which is a bad catalog entry), else the day after it ended."""
+    if not latest:
+        return today
+    last = date.fromisoformat(latest[:10])
+    return today if last >= today - timedelta(days=active_days) else last + timedelta(days=1)
+
+
 def parse_tsid(tsid: str) -> dict[str, str]:
     parts = tsid.split(".")
     keys = ["location", "parameter", "type", "interval", "duration", "version"]
@@ -169,24 +182,16 @@ class USACECWMS(Source):
             keep = set(locs[:limit])
             series = [s for s in series if s[1]["location"] in keep]
         today = date.today() + timedelta(days=1)
-        # CWMS catalog extents lag the data: on 2026-09-23 the catalog gave Cochiti's 15-minute
-        # storage a latest-time of 2026-09-14 while the series had readings through that morning.
-        # Capping windows at latest-time froze updates at the catalog's date. A series whose
-        # latest-time is within `active_days` of the newest latest-time in the catalog is treated
-        # as still reporting and fetched to today; older series really have stopped.
-        latests = [date.fromisoformat(x[3][:10]) for x in series if x[3]]
-        catalog_as_of = max(latests) if latests else today
-        active_after = catalog_as_of - timedelta(days=int(self.opt("active_days", 30)))
-
+        # CWMS catalog extents cannot be trusted to say what is still reporting. They lag the data (on 2026-09-23 the catalog gave Cochiti's 15-minute storage a latest-time of
+        # 2026-09-14 while the series had readings through that morning, and most stayed frozen there into November), and one series can carry a time in the future (2026-11:
+        # an Abiquiu evaporation series ending 2027-10-27). Measuring "still reporting" from the newest time in the catalog let that one entry mark every real series as
+        # stopped, so nothing was requested for six weeks and the run reported no errors. A series is asked for up to today unless the catalog says it ended more than
+        # `active_days` before today; asking a stopped series costs one empty request.
         def one(s) -> int:
             tsid, p, earliest, latest = s
             interval = INTERVAL_MAP.get(p["interval"].lower(), "irregular")
             b = date.fromisoformat(earliest[:10]) if earliest else EARLIEST
-            if not latest:
-                e = today
-            else:
-                last_t = date.fromisoformat(latest[:10])
-                e = today if last_t >= active_after else min(last_t + timedelta(days=1), today)
+            e = window_end(latest, today, int(self.opt("active_days", ACTIVE_DAYS)))
             if since and not opts.get("revise"):   # manual --since: catch up; update: honour since
                 last = self.ledger.last_window_end(self.name, self.uid(p["location"]), tsid)
                 b = max(b, since, date.fromisoformat(last[:10]) - timedelta(days=1) if last else b)
@@ -204,6 +209,11 @@ class USACECWMS(Source):
         res = self.parallel(one, series, desc="series")
         summ.n_rows = int(sum(res))
         summ.n_errors = len(series) - len(res)
+        # hundreds of gauges and reservoirs report every day: a catch-up of several days that stores nothing means the fetch is broken, not that the rivers stopped
+        if since and series and not site_ids and not limit and (date.today() - since).days >= SILENT_DAYS and summ.n_rows == 0:
+            summ.n_errors += 1
+            summ.notes.append(f"no readings from any of {len(series)} series since {since}: the Corps feed or this fetch is broken")
+            log.warning("%s: %s", self.name, summ.notes[-1])
         return summ
 
     # ------------------------------------------------------------ ratings, levels
