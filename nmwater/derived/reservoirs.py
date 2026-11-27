@@ -20,6 +20,26 @@ import yaml
 from ..core.config import PROJECT_ROOT
 
 REGISTRY = PROJECT_ROOT / "catalog" / "reservoirs.yaml"
+OPERATIONS = PROJECT_ROOT / "catalog" / "reservoir_operations.yaml"
+OPERATION_STATUS = {"carried_out": "carried out", "approved": "approved", "not_carried_out": "approved, not carried out", "not_possible": "no authority that year", "unconfirmed": "not confirmed"}
+
+
+def operations(key: str, path=None) -> tuple[list[dict], dict, str]:
+    """(the documented operations of a reservoir, by year; the sources they cite; the reservoir's note) from catalog/reservoir_operations.yaml. Empty when none are listed."""
+    path = path or OPERATIONS
+    if not path.exists():
+        return [], {}, ""
+    doc = yaml.safe_load(path.read_text()) or {}
+    entry = doc.get("reservoirs", {}).get(key) or {}
+    return sorted(entry.get("years", []), key=lambda o: o["year"]), doc.get("sources", {}), entry.get("note", "")
+
+
+def operation_labels(ops: list[dict]) -> dict[int, str]:
+    """{year: "spring pulse (carried out)"}, several joined with "; "."""
+    out: dict[int, list[str]] = {}
+    for o in ops:
+        out.setdefault(int(o["year"]), []).append(f"{o['kind']} ({OPERATION_STATUS[o['status']]})")
+    return {y: "; ".join(v) for y, v in out.items()}
 NID_CSV = PROJECT_ROOT / "data" / "grids" / "nid" / "nation.csv"
 
 
@@ -521,6 +541,9 @@ def build(con, key: str, cfg: dict, water_years: bool = False) -> dict:
     a.insert(1, "role", role)
     if water_years:
         a["year_basis"] = "water_year"
+    labels = operation_labels(operations(key)[0])
+    if labels:                      # a calendar or water year's label: every listed operation falls in spring or early summer, the same year either way
+        a["documented_operation"] = a["year"].map(labels)
     for c in a.columns:
         if c.endswith("_af") or c.endswith("_cfs"):
             a[c] = a[c].round(0)

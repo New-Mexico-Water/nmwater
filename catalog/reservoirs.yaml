@@ -175,7 +175,7 @@ reservoirs:
     uses:
       - "**The middle Rio Grande's inflow gauge.** Cochiti inflow is effectively the whole upper Rio Grande and Chama delivered to the middle valley. Its annual volume and peak are among the most useful single numbers for the health of the system."
       - "**Flood regulation.** `days_flood_storage` and `peak_flood_pct` show when and how hard the flood pool was used. A spring with the pool filling and then drawing down is snowmelt being metered out."
-      - "**Managed spring releases for the bosque.** The Corps has used deviations in Cochiti's flood operations to hold spring runoff and release it as a shaped pulse that floods the bosque overbank and supports the Rio Grande silvery minnow. Those operations appear here as a spring storage rise followed by a sustained high release. Confirm specific years against Corps deviation records."
+      - "**Managed spring releases for the bosque.** The Corps has used deviations in Cochiti's flood operations to hold spring runoff and release it as a shaped pulse that floods the bosque overbank and supports the Rio Grande silvery minnow. Those operations appear here as a spring storage rise followed by a sustained high release, but so does flood control: only the years in the Documented operations table are labelled."
       - "**Sediment trapping.** Cochiti stops most of the upper basin's sediment. Its capacity loss over time is a direct measure of the load that no longer reaches the middle valley and Elephant Butte."
     cautions:
       - "Percent of conservation pool describes the recreation pool only. It is expected to sit near 100% in almost every year and says little about water supply. The flood-pool columns carry the hydrological signal."

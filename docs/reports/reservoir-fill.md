@@ -41,7 +41,7 @@ This matters for the systems picture. A flood-control reservoir's storage is not
 it records snowmelt timing, flood peaks and the operator's decisions about releases. At Cochiti
 the flood-pool record shows the mid-1980s wet cycle holding water above the recreation pool on
 267, 276 and 311 days in 1985, 1986 and 1987, and these are the columns where managed spring
-pulses for the bosque would appear. The inflow and release columns, for the reservoirs that have
+pulses for the bosque appear (labelled, where documented, in `documented_operation`). The inflow and release columns, for the reservoirs that have
 them, are some of the most useful single numbers in the archive for the state of each river.
 
 ## Columns
@@ -60,6 +60,7 @@ them, are some of the most useful single numbers in the archive for the state of
 | `inflow_af`, `release_af` | annual volumes, only for years with at least 330 days of data |
 | `peak_inflow_cfs`, `peak_release_cfs` and their dates | highest daily mean flows |
 | `n_days_inflow`, `n_days_release` | days of flow data that year |
+| `documented_operation` | only for reservoirs with entries in `catalog/reservoir_operations.yaml` (Cochiti, Abiquiu, El Vado): what a document records for that year, with its status (carried out, approved, not carried out, not confirmed). Empty means no record has been read, not that nothing happened |
 
 Years are calendar years, not water years. Flow volumes are sums of daily mean cfs times
 1.98347 acre-feet per cfs-day. Computed inflow is a mass balance and is negative on some days;

@@ -51,7 +51,7 @@ import duckdb
 import pandas as pd
 import yaml
 
-from nmwater.derived.reservoirs import (REGISTRY, SOURCE_CITES, acap_for, build, dry_threshold, load_nid)
+from nmwater.derived.reservoirs import (OPERATION_STATUS, REGISTRY, SOURCE_CITES, acap_for, build, dry_threshold, load_nid, operations)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -136,6 +136,18 @@ def render_notes(con, r: dict, nid: dict) -> str:
           f"| National Inventory of Dams id | {cfg.get('nid_id')} |", ""]
 
     L += ["## How to use this data", ""] + [f"- {u}" for u in cfg.get("uses", [])] + [""]
+    ops, sources, op_note = operations(k)
+    if ops:
+        cell = lambda v: "" if v is None else f"{v:,}" if isinstance(v, int) else str(v)
+        L += ["## Documented operations", "",
+              "Departures from normal operation that a document records, from `catalog/reservoir_operations.yaml`; the same label is in the `documented_operation` column of the annual table. "
+              "A year not listed has no record read either way: the data alone does not show whether a rise was a deviation or flood control.", "",
+              "| Year | Operation | Status | Dates | Stored, af | Peak release, cfs | What happened | Sources |", "|---|---|---|---|---|---|---|---|"]
+        for o in ops:
+            dates = f"{o['start']} to {o['end']}" if o.get("start") else ""
+            cites = ", ".join(f"[{sources[x]['title']}]({sources[x]['url']})" for x in o["sources"])
+            L.append(f"| {o['year']} | {o['kind']} | {OPERATION_STATUS[o['status']]} | {dates} | {cell(o.get('stored_af'))} | {cell(o.get('peak_release_cfs'))} | {o['what']} | {cites} |")
+        L += ["", op_note, ""]
     L += ["## Read before quoting a number", ""] + [f"- {c}" for c in ROLE_CAUTION.get(cfg["role"], [])] \
         + [f"- {c}" for c in cfg.get("cautions", [])] + [""]
 

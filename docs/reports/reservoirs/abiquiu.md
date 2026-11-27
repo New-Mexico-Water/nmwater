@@ -31,6 +31,17 @@ Report: `reports/reservoirs/abiquiu_annual_fill.csv`. Regenerate with `just repo
 - **Spring runoff on the Chama.** Peak inflow and the timing of flood-pool use record how big and how early the Chama snowmelt was.
 - **Managed releases.** Release peaks show when the Corps and contractors moved water downstream, including coordinated spring releases.
 
+## Documented operations
+
+Departures from normal operation that a document records, from `catalog/reservoir_operations.yaml`; the same label is in the `documented_operation` column of the annual table. A year not listed has no record read either way: the data alone does not show whether a rise was a deviation or flood control.
+
+| Year | Operation | Status | Dates | Stored, af | Peak release, cfs | What happened | Sources |
+|---|---|---|---|---|---|---|---|
+| 2022 | storage deviation | carried out |  |  |  | Not a pulse: a deviation allowed native water for the six Middle Rio Grande Pueblos' prior and paramount lands to be stored here while El Vado's storage was limited by construction; it allowed storage through 2024. | [Bureau of Reclamation, calendar year 2024 report to the Compact Commission](https://www.usbr.gov/uc/DocLibrary/Reports/RioGrandeCompactCommission/uc-2024report-riograndecompactcommission-508-aao-20250300.pdf) |
+| 2024 | storage deviation | carried out | 2024-01-01 to 2024-05-04 |  |  | Not a pulse: native water for the Pueblos' prior and paramount lands was held from January, the full amount by 4 May. | [Bureau of Reclamation, calendar year 2024 report to the Compact Commission](https://www.usbr.gov/uc/DocLibrary/Reports/RioGrandeCompactCommission/uc-2024report-riograndecompactcommission-508-aao-20250300.pdf) |
+
+No record read describes a spring pulse deviation at Abiquiu.
+
 ## Read before quoting a number
 
 - This is a flood-control dam. Percent full is measured against the conservation pool, which is what the dam normally holds. Storage above it is flood water being held back, measured by `days_flood_storage` and `peak_flood_pct`. Dividing storage by the dam's total or design capacity answers a different question and will read very low.
@@ -41,19 +52,19 @@ Report: `reports/reservoirs/abiquiu_annual_fill.csv`. Regenerate with `just repo
 
 | Series | Site | Observations (daily) | From | To |
 |---|---|---|---|---|
-| elevation | `usace_cwms:Abiquiu` | 8,248 | 2004-02-25 | 2026-09-24 |
-| inflow | `usace_cwms:Abiquiu` | 5,743 | 2011-01-02 | 2026-09-24 |
-| storage | `usace_cwms:Abiquiu` | 8,248 | 2004-02-25 | 2026-09-24 |
-| elevation | `usbr_hydrodata:2729` | 18,894 | 1974-12-31 | 2026-09-23 |
-| inflow | `usbr_hydrodata:2729` | 9,397 | 2001-01-01 | 2026-09-23 |
-| release | `usbr_hydrodata:2729` | 6,110 | 2010-01-01 | 2026-09-23 |
-| storage | `usbr_hydrodata:2729` | 19,258 | 1974-01-02 | 2026-09-23 |
+| elevation | `usace_cwms:Abiquiu` | 8,312 | 2004-02-25 | 2026-11-27 |
+| inflow | `usace_cwms:Abiquiu` | 5,802 | 2011-01-02 | 2026-11-27 |
+| storage | `usace_cwms:Abiquiu` | 8,312 | 2004-02-25 | 2026-11-27 |
+| elevation | `usbr_hydrodata:2729` | 18,957 | 1974-12-31 | 2026-11-25 |
+| inflow | `usbr_hydrodata:2729` | 9,459 | 2001-01-01 | 2026-11-24 |
+| release | `usbr_hydrodata:2729` | 6,173 | 2010-01-01 | 2026-11-25 |
+| storage | `usbr_hydrodata:2729` | 19,321 | 1974-01-02 | 2026-11-25 |
 | storage | `usgs:08286900` | 7,509 | 1969-10-01 | 2008-11-30 |
-| release (gauge below dam) | `usgs:08287000` | 23,707 | 1961-11-01 | 2026-09-28 |
+| release (gauge below dam) | `usgs:08287000` | 23,767 | 1961-11-01 | 2026-11-27 |
 
-Storage is spliced day by day in registry priority order. Days taken from each site: `usbr_hydrodata:2729` 19,258, `usgs:08286900` 1,554, `usace_cwms:Abiquiu` 1.
+Storage is spliced day by day in registry priority order. Days taken from each site: `usbr_hydrodata:2729` 19,321, `usgs:08286900` 1,554, `usace_cwms:Abiquiu` 2.
 
-Agreement where sites overlap, median absolute difference in storage: `usbr_hydrodata:2729` vs `usace_cwms:Abiquiu` 95 af over 8,247 shared days; `usace_cwms:Abiquiu` vs `usgs:08286900` 34 af over 30 shared days.
+Agreement where sites overlap, median absolute difference in storage: `usbr_hydrodata:2729` vs `usace_cwms:Abiquiu` 96 af over 8,310 shared days; `usace_cwms:Abiquiu` vs `usgs:08286900` 34 af over 30 shared days.
 
 Release is taken first from the USGS gauge just below the dam (`usgs:08287000`), which measures what actually leaves the reservoir plus minor local inflow and has a longer record than the operator's reported release; the reported release fills days the gauge lacks.
 
@@ -67,7 +78,7 @@ Sources:
 
 **Capacity table:** `Abiquiu.Elev;Stor.Linear.Step;USACE` from the Corps' CWMS, the operator's current elevation-to-storage table, maintained by USACE, effective 2022-01-01, elevations in NGVD29. 30,101 points from 6,080.00 to 6,381.00 ft, 1,662,770 acre-feet at the top.
 
-**Validation.** Since 2022-01-01, looking up each day's reported elevation in this table reproduces reported storage to a median of 0.3 acre-feet (0.00%), 95th percentile 33.4 acre-feet, over 1,726 days.
+**Validation.** Since 2022-01-01, looking up each day's reported elevation in this table reproduces reported storage to a median of 0.3 acre-feet (0.00%), 95th percentile 32.4 acre-feet, over 1,789 days.
 
 **Pools.** Pools are defined by elevation; capacity is looked up in the current table, so it changes when the table does. The published storage for each level, where the Corps records one, is shown for comparison and often comes from an older table.
 
@@ -106,7 +117,7 @@ Reported storage departs from the current table in earlier years because older t
 | 1999-2003 table | 1999-01-01 to 2003-12-31 | 6171.3-6220.1 | -498 | 229,199, high | 555,778, low | 1,212,120, low |
 | current table | 2004-01-01 to 2013-12-31 | 6189.6-6226.6 | -309 | 229,199, current_table | 555,778, current_table | 1,212,120, current_table |
 | 2014-2021 table | 2014-01-01 to 2021-12-31 | 6174.9-6212.3 | 2,752 | 229,199, medium | 555,778, low | 1,212,120, low |
-| current table | 2022-01-01 to 2026-09-23 | 6186.2-6230.4 | 0 | 229,199, current_table | 555,778, current_table | 1,212,120, current_table |
+| current table | 2022-01-01 to 2026-11-25 | 6186.2-6230.4 | 0 | 229,199, current_table | 555,778, current_table | 1,212,120, current_table |
 
 Confidence: `current_table` means reported storage reproduces from the current table; `high` means the lake reached the pool elevation during that era, or came within 10 ft; `medium` within 30 ft; `low` farther, or the monotone fit had to move the estimate more than 2%.
 
@@ -114,18 +125,18 @@ Capacity of the top of conservation fell from 253,354 to 229,199 acre-feet over 
 
 ## What the record shows
 
-Record: 1969 to 2026, 58 years, 20,813 days of storage.
+Record: 1969 to 2026, 58 years, 20,877 days of storage.
 
 Largest use of the flood pool: 1987 peaking at 72.3% of flood capacity on 1987-06-22, 306 days above the conservation pool; 1985 peaking at 67.4% of flood capacity on 1985-06-11, 270 days above the conservation pool; 1986 peaking at 63.3% of flood capacity on 1986-12-18, 347 days above the conservation pool; 1995 peaking at 55.0% of flood capacity on 1995-06-25, 249 days above the conservation pool; 1993 peaking at 47.6% of flood capacity on 1993-06-07, 195 days above the conservation pool.
 
-Years holding flood water: 20 of 56 complete years.
+Years holding flood water: 20 of 57 complete years.
 
 Lowest conservation storage, by annual low: 1976 0.0%; 1970 0.2%; 1971 0.8%.
 
-Average annual mean storage as a share of the conservation pool: 13.5% over the first ten complete years, 53.0% over the last ten. Values above 100% include flood storage.
+Average annual mean storage as a share of the conservation pool: 13.5% over the first ten complete years, 51.5% over the last ten. Values above 100% include flood storage.
 
-Annual inflow, complete years: median 271,213 af, largest 516,701 af in 2019, smallest 162,031 af in 2025.
+Annual inflow, complete years: median 270,566 af, largest 516,701 af in 2019, smallest 162,031 af in 2025.
 
 Highest daily releases, measured below the dam: 2,660 cfs on 1985-05-15; 2,550 cfs on 1970-06-13; 2,530 cfs on 1984-06-28.
 
-2026 so far (267 days): peak 122,637 af, 53.5% of full pool; latest low 107,947 af.
+2026 so far (331 days): peak 204,887 af, 89.4% of full pool; latest low 107,947 af.

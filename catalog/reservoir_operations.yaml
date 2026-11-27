@@ -1,0 +1,55 @@
+# Documented departures from a reservoir's normal operation that shape the numbers in the reservoir reports: spring pulse "deviations", emergency deviations, and approved
+# temporary changes. Read by nmwater/derived/reservoirs.py: each reservoir's annual table gets a `documented_operation` column and its report a "Documented operations" table.
+# Issue #33.
+#
+# Rules: a year is listed only for what a document says; the data alone never labels a year (flood operations raise a lake too: Cochiti rose 45,000 af in 2005 and 60,000 af
+# in 2023). Facts in our own words with a link; the documents themselves are not kept in this repository. Years not listed are not known to be free of operations: no record of
+# them has been read.
+#
+# status: carried_out | approved (approved, with no statement read of what was done) | not_carried_out (approved but not done) | not_possible (no authority that year) |
+#         unconfirmed (a document points to it, none read says it happened)
+sources:
+  rgcc2010: {title: "Rio Grande Compact Commission, annual report for 2010", url: "https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC_2010.pdf"}
+  rgcc2013: {title: "Rio Grande Compact Commission, annual report for 2013", url: "https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC%202013.pdf"}
+  rgcc2014: {title: "Rio Grande Compact Commission, annual report for 2014", url: "https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC%202014.pdf"}
+  rgcc2015: {title: "Rio Grande Compact Commission, annual report for 2015", url: "https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC%202015.pdf"}
+  rgcc2016: {title: "Rio Grande Compact Commission, annual report for 2016", url: "https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC%202016.pdf"}
+  usace2019: {title: "U.S. Army Corps of Engineers, 2019 Water Management and Civil Works Report to the Compact Commission", url: "https://www.ose.nm.gov/Compacts/RioGrande/Meetings/2020/U.S.%20Army%20Corps%20of%20Engineers%202019%20Final%20Report%20to%20RGCC.pdf"}
+  usbr2024: {title: "Bureau of Reclamation, calendar year 2024 report to the Compact Commission", url: "https://www.usbr.gov/uc/DocLibrary/Reports/RioGrandeCompactCommission/uc-2024report-riograndecompactcommission-508-aao-20250300.pdf"}
+  usace_ea: {title: "U.S. Army Corps of Engineers, draft environmental assessment for a temporary deviation at Cochiti (the Corps' site refuses automated reading; seen only as a search summary)", url: "https://www.spa.usace.army.mil/Portals/16/docs/environmental/fonsi/2019/Cochiti_Deviation_EA_05142008.pdf?ver=2019-07-01-162327-050"}
+  utton2022: {title: "Utton Center, The Law of the Rio Chama (2022)", url: "https://www.usbr.gov/watersmart/pilots/docs/riochama/Utton-2022.pdf"}
+
+reservoirs:
+  cochiti:
+    note: >-
+      The Corps' authority for spawning and recruitment deviations expired in 2013; Congress authorized temporary deviations at Cochiti and Jemez Canyon again for five years in the
+      Water Resources Development Act of 2018. No record read for 2008, 2017 or 2020 onward says whether any ran.
+    years:
+      - {year: 2007, kind: spring pulse, status: unconfirmed, sources: [usace_ea, utton2022],
+         what: "A one-year deviation to shape the spring flow for silvery minnow spawning is described in Corps documents. Stored water here rose about 9,400 acre-feet, peaking 19 May."}
+      - {year: 2009, kind: spring pulse, status: unconfirmed, sources: [rgcc2010, utton2022],
+         what: "The Commission approved, with conditions, a five-year strategy of recruitment and overbank deviations at Cochiti and Jemez Canyon. Stored water here rose about 9,500 acre-feet, peaking 1 June; no record read says a deviation ran."}
+      - {year: 2010, kind: spring pulse, status: carried_out, start: 2010-04-19, end: 2010-05-26, stored_af: 29100, peak_release_cfs: 6045, sources: [rgcc2010],
+         what: "Native inflow stored from 19 April and released from 19 May for silvery minnow and southwestern willow flycatcher habitat; the highest release was on 21 May. The 538 acre-feet of added losses was made up in December."}
+      - {year: 2013, kind: spring pulse, status: not_carried_out, sources: [rgcc2013],
+         what: "The Commission approved the Corps' request, but the spring runoff was too low to carry it out. The flood storage that year is something else: in September about 26,000 acre-feet of flood water was held behind a sediment plug in the river downstream and released in October."}
+      - {year: 2014, kind: spring pulse, status: not_possible, sources: [rgcc2013, rgcc2014],
+         what: "The Corps reported that its spawning and recruitment deviation authority had expired in 2013."}
+      - {year: 2015, kind: spring pulse, status: not_possible, sources: [rgcc2014],
+         what: "The Corps again reported no authority; Congressional authorization would be needed."}
+      - {year: 2019, kind: emergency deviation, status: carried_out, start: 2019-06-17, end: 2019-07-01, stored_af: 2200, sources: [usace2019],
+         what: "Not a spawning pulse: at the Middle Rio Grande Conservancy District's request, to protect failing levees downstream, releases were cut to 5,500 cfs and the water held back was released by 1 July."}
+  abiquiu:
+    note: "No record read describes a spring pulse deviation at Abiquiu."
+    years:
+      - {year: 2022, kind: storage deviation, status: carried_out, sources: [usbr2024],
+         what: "Not a pulse: a deviation allowed native water for the six Middle Rio Grande Pueblos' prior and paramount lands to be stored here while El Vado's storage was limited by construction; it allowed storage through 2024."}
+      - {year: 2024, kind: storage deviation, status: carried_out, start: 2024-01-01, end: 2024-05-04, sources: [usbr2024],
+         what: "Not a pulse: native water for the Pueblos' prior and paramount lands was held from January, the full amount by 4 May."}
+  el_vado:
+    note: "These are Reclamation's temporary changes at El Vado approved by the Compact Commission, not Corps deviations."
+    years:
+      - {year: 2015, kind: temporary modification for spawning, status: approved, sources: [rgcc2015],
+         what: "The Commission approved temporary changes to operations in April to June, while the Compact's storage restriction was in effect, to support silvery minnow spawning."}
+      - {year: 2016, kind: temporary modification for spawning, status: carried_out, start: 2016-05-02, end: 2016-06-14, stored_af: 31593, sources: [rgcc2016],
+         what: "Native water stored and released between 2 May and 14 June; the lake peaked near 128,160 acre-feet on 20 May."}
