@@ -6,7 +6,7 @@
 # in 2023). Facts in our own words with a link; the documents themselves are not kept in this repository. Years not listed are not known to be free of operations: no record of
 # them has been read.
 #
-# status: carried_out | approved (approved, with no statement read of what was done) | not_carried_out (approved but not done) | not_possible (no authority that year) |
+# status: occurred (an event, not an operation: a flood held behind a sediment plug) | carried_out | approved (approved, with no statement read of what was done) | not_carried_out (approved but not done) | not_possible (no authority that year) |
 #         unconfirmed (a document points to it, none read says it happened)
 sources:
   rgcc2010: {title: "Rio Grande Compact Commission, annual report for 2010", url: "https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC_2010.pdf"}
@@ -33,6 +33,8 @@ reservoirs:
          what: "Native inflow stored from 19 April and released from 19 May for silvery minnow and southwestern willow flycatcher habitat; the highest release was on 21 May. The 538 acre-feet of added losses was made up in December."}
       - {year: 2013, kind: spring pulse, status: not_carried_out, sources: [rgcc2013],
          what: "The Commission approved the Corps' request, but the spring runoff was too low to carry it out. The flood storage that year is something else: in September about 26,000 acre-feet of flood water was held behind a sediment plug in the river downstream and released in October."}
+      - {year: 2013, kind: flood storage behind a sediment plug, status: occurred, start: 2013-09-01, end: 2013-10-31, dates_approximate: true, stored_af: 26000, sources: [rgcc2013],
+         what: "Not a deviation: historic September rains formed a sediment plug in the river below the dam, about 26,000 acre-feet of flood water was held, and it was released in October after Reclamation dug a channel through the plug. Only the months are known."}
       - {year: 2014, kind: spring pulse, status: not_possible, sources: [rgcc2013, rgcc2014],
          what: "The Corps reported that its spawning and recruitment deviation authority had expired in 2013."}
       - {year: 2015, kind: spring pulse, status: not_possible, sources: [rgcc2014],

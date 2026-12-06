@@ -109,6 +109,21 @@ def dam_facts(nid_row: dict, cfg: dict) -> dict:
             "nid_max_storage_af": num("NID Storage (Acre-Ft)"), "nid_normal_storage_af": num("Normal Storage (Acre-Ft)")}
 
 
+def history_weekly(st: pd.DataFrame, flows: dict) -> dict:
+    """The whole record in weeks (each week named by its last day, a Sunday): mean storage, and mean inflow and release in cfs where the reservoir has them. A pulse of a few weeks
+    shows at this resolution; 50 years of daily values would not travel well. Weeks with no value are null."""
+    s = st.set_index(pd.to_datetime(st["date"]))["stor"].resample("W").mean()
+    out = {"dates": [d.strftime("%Y-%m-%d") for d in s.index], "storage_af": [None if pd.isna(v) else round(float(v), 1) for v in s]}
+    for name, key in (("inflow_cfs", "inflow"), ("release_cfs", "release")):
+        f = flows.get(key)
+        if f is None or not len(f):
+            out[name] = [None] * len(s)
+            continue
+        w = f.set_index(pd.to_datetime(f["date"]))["value"].resample("W").mean().reindex(s.index)
+        out[name] = [None if pd.isna(v) else round(float(v), 1) for v in w]
+    return out
+
+
 def annual_arrays(a: pd.DataFrame) -> dict:
     cols = ["n_days", "capacity_confidence", "full_pool_af", "peak_af", "mean_af", "low_af", "peak_pct", "mean_pct", "low_pct", "peak_date",
             "flood_pool_af", "peak_flood_pct", "days_flood_storage", "inflow_af", "release_af", "peak_inflow_cfs", "peak_release_cfs"]
@@ -176,6 +191,7 @@ def export_one(con, key: str, cfg: dict, nid: dict, out: Path, rivers: dict[str,
         for q in (10, 25, 50, 75, 90):
             daily[f"normal_p{q}"] = [None if np.isnan(normal[f"p{q}"][d - 1]) else float(normal[f"p{q}"][d - 1]) for d in rd]
 
+    record = history_weekly(st, fl)
     pn = r["primary"]["pool"] if r["primary"] else None
     eras = []
     if len(r["eras"]) and pn:
@@ -196,6 +212,8 @@ def export_one(con, key: str, cfg: dict, nid: dict, out: Path, rivers: dict[str,
         "status": status,
         "daily": daily,
         "normal": None if normal is None else {"basis": normal["basis"], "years": normal["years"], "baseline": f"{BASELINE[0]}-{BASELINE[1]}", "window_days": WINDOW_DAYS},
+        "history": record,
+        "events": rv.events(key),
         "annual": annual_arrays(r["annual"]),
         "capacity": {"basis": "owner_reported_normal_storage" if overridden else "operator_table", "primary_pool": pn, "pools": pools, "eras": eras,
                      "override": None if not overridden else {"af": float(cfg["capacity_basis_override"]["af"]), "source": cfg["capacity_basis_override"]["source"]},

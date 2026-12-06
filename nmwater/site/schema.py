@@ -222,6 +222,13 @@ def reservoir_problems(root: Path, man: dict) -> list[str]:
         arrays = [k for k, v in d["daily"].items() if isinstance(v, list) and len(v) != n]
         if arrays:
             out.append(f"{w}: daily arrays differ in length: {', '.join(arrays)}")
+        nh = len(d["history"]["dates"])
+        short_h = [k for k, v in d["history"].items() if isinstance(v, list) and len(v) != nh]
+        if short_h:
+            out.append(f"{w}: history arrays differ in length: {', '.join(short_h)}")
+        if [e["n"] for e in d["events"]] != list(range(1, len(d["events"]) + 1)):
+            out.append(f"{w}: events are not numbered 1, 2, 3 in order")
+        out += [f"{w}: event {e['n']} ends before it starts" for e in d["events"] if e["start"] and e["end"] and e["end"] < e["start"]]
         na = len(d["annual"]["years"])
         short = [k for k, v in d["annual"].items() if isinstance(v, list) and len(v) != na]
         if short:

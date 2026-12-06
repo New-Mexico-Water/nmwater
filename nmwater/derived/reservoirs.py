@@ -21,7 +21,7 @@ from ..core.config import PROJECT_ROOT
 
 REGISTRY = PROJECT_ROOT / "catalog" / "reservoirs.yaml"
 OPERATIONS = PROJECT_ROOT / "catalog" / "reservoir_operations.yaml"
-OPERATION_STATUS = {"carried_out": "carried out", "approved": "approved", "not_carried_out": "approved, not carried out", "not_possible": "no authority that year", "unconfirmed": "not confirmed"}
+OPERATION_STATUS = {"occurred": "occurred", "carried_out": "carried out", "approved": "approved", "not_carried_out": "approved, not carried out", "not_possible": "no authority that year", "unconfirmed": "not confirmed"}
 
 
 def operations(key: str, path=None) -> tuple[list[dict], dict, str]:
@@ -592,3 +592,16 @@ def normal_for_date(st: pd.DataFrame) -> dict | None:
         else:
             samples[-1] = np.array([])
     return {"years": [int(y) for y in years], "basis": f"{len(years)} years of {BASELINE[0]}-{BASELINE[1]} whose capacity figure is published, current-table, high- or medium-confidence", **out, "_samples": samples}
+
+
+def events(key: str, path=None) -> list[dict]:
+    """The documented operations of a reservoir as chart events, oldest first: numbered, with the status in words and the sources as {title, url}. Entries with no dates are kept
+    (they are listed under the chart) with start and end None."""
+    ops, sources, _note = operations(key, path)
+    out = []
+    for n, o in enumerate(sorted(ops, key=lambda o: (str(o.get("start") or f"{o['year']}-12-31"), o["kind"])), 1):
+        out.append({"n": n, "year": int(o["year"]), "kind": o["kind"], "status": o["status"], "status_text": OPERATION_STATUS[o["status"]],
+                    "start": None if not o.get("start") else str(o["start"]), "end": None if not o.get("end") else str(o["end"]),
+                    "dates_approximate": bool(o.get("dates_approximate", False)), "stored_af": o.get("stored_af"), "peak_release_cfs": o.get("peak_release_cfs"),
+                    "what": o["what"], "sources": [{"title": sources[x]["title"], "url": sources[x]["url"]} for x in o["sources"]]})
+    return out

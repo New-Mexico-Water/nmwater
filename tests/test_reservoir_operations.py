@@ -21,6 +21,6 @@ def test_every_entry_has_a_known_status_a_description_and_linked_sources():
 
 def test_labels_say_what_happened_and_how_sure_it_is_and_a_reservoir_without_entries_has_none():
     labels = rv.operation_labels(rv.operations("cochiti")[0])
-    assert labels[2010] == "spring pulse (carried out)" and labels[2009] == "spring pulse (not confirmed)" and labels[2013] == "spring pulse (approved, not carried out)"
+    assert labels[2010] == "spring pulse (carried out)" and labels[2009] == "spring pulse (not confirmed)" and "spring pulse (approved, not carried out)" in labels[2013] and "sediment plug (occurred)" in labels[2013]
     assert 2005 not in labels and 2023 not in labels          # large rises from flood operations are not labelled: only documents label a year
     assert rv.operations("heron") == ([], rv.operations("cochiti")[1], "")

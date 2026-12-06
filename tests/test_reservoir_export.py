@@ -99,6 +99,9 @@ def make_reservoirs(root, man):
             "measure": "percent_full", "river_slugs": ["rio-x"], "rivers": [{"slug": "rio-x", "name": "Rio X"}], "record": {"first_date": "1974-01-01", "last_date": "2026-09-28", "years": 53},
             "status": status, "daily": daily, "normal": {"basis": "30 years", "years": [1991], "baseline": "1991-2020", "window_days": 3}, "annual": ann,
             "capacity": {"basis": "operator_table", "primary_pool": "full", "pools": [], "eras": [], "override": None, "table": None, "validation": None},
+            "history": {"dates": ["2026-09-20", "2026-09-27"], "storage_af": [1.0, 2.0], "inflow_cfs": [None, None], "release_cfs": [3.0, None]},
+            "events": [{"n": 1, "year": 2026, "kind": "spring pulse", "status": "carried_out", "status_text": "carried out", "start": "2026-04-19", "end": "2026-05-26", "dates_approximate": False,
+                        "stored_af": 100.0, "peak_release_cfs": 500.0, "what": "w", "sources": [{"title": "t", "url": "https://example.org/x"}]}],
             "provenance": {"series": [], "credits": []}, "guidance": {"summary": "s", "uses": [], "cautions": []}, "dam_facts": {}, "files": {"csv": []}}
     (base / "heron-reservoir" / "fill.json").write_text(json.dumps(fill))
     row = {"slug": "heron-reservoir", "key": "heron", "name": "Heron Reservoir", "dam": "Heron Dam", "basin": "Rio Grande", "role": "storage", "measure": "percent_full",
@@ -122,6 +125,14 @@ def test_reservoir_section_validates_and_catches_inconsistencies(tmp_path):
     edit(f, "fill.json", lambda o: o["daily"].update(release_cfs=[1.0]))
     assert any("daily arrays differ" in p for p in sch.validate_bundle(tmp_path))
     edit(f, "fill.json", lambda o: o["daily"].update(release_cfs=[3.0, 3.0, 3.0]))
+    edit(f, "fill.json", lambda o: o["history"].update(release_cfs=[3.0]))
+    assert any("history arrays differ" in p for p in sch.validate_bundle(tmp_path))
+    edit(f, "fill.json", lambda o: o["history"].update(release_cfs=[3.0, None]))
+    edit(f, "fill.json", lambda o: o["events"][0].update(start="2026-06-01"))
+    assert any("event 1 ends before it starts" in p for p in sch.validate_bundle(tmp_path))
+    edit(f, "fill.json", lambda o: o["events"][0].update(start="2026-04-19", n=2))
+    assert any("events are not numbered" in p for p in sch.validate_bundle(tmp_path))
+    edit(f, "fill.json", lambda o: o["events"][0].update(n=1))
     edit(f, "fill.json", lambda o: o["rivers"].append({"slug": "nope", "name": "Nope"}))
     assert any("river nope is not in the bundle" in p for p in sch.validate_bundle(tmp_path))
     edit(f, "fill.json", lambda o: o.update(rivers=[{"slug": "rio-x", "name": "Rio X"}], measure="storage_only"))
@@ -139,3 +150,26 @@ def test_guidance_text_is_made_public_without_file_pointers_or_column_names():
     assert sr.public_text("Compact. See elephant-butte-fill.md for the curated treatment. `days_flood_storage` shows") == "Compact. days in flood storage shows"
     assert sr.public_list(["**Bold** stays", "run scripts/reservoir_fill.py", "read the notes.md"]) == ["**Bold** stays"]
     assert "`" not in sr.public_text("a `b` c")
+
+
+def test_weekly_history_keeps_a_pulse_visible_and_lines_flows_up_with_the_weeks():
+    idx = pd.date_range("2010-04-01", "2010-06-30")
+    st = pd.DataFrame({"date": idx, "stor": [50000.0] * len(idx)})
+    st.loc[(st.date >= "2010-04-19") & (st.date <= "2010-05-18"), "stor"] = 79000.0          # a month at 29,000 af above the pool
+    rel = pd.DataFrame({"date": idx, "value": [800.0] * len(idx)})
+    rel.loc[rel.date >= "2010-05-19", "value"] = 6000.0
+    h = sr.history_weekly(st, {"release": rel, "inflow": None})
+    assert h["dates"][0] == "2010-04-04" and all(pd.Timestamp(d).dayofweek == 6 for d in h["dates"])        # weeks are named by their Sunday
+    assert max(h["storage_af"]) == 79000.0 and min(h["storage_af"]) == 50000.0
+    assert max(h["release_cfs"]) > 5000 and h["inflow_cfs"] == [None] * len(h["dates"])
+    assert len(h["dates"]) == len(h["storage_af"]) == len(h["release_cfs"])
+
+
+def test_events_are_numbered_oldest_first_and_carry_their_sources():
+    ev = rv.events("cochiti")
+    assert [e["n"] for e in ev] == list(range(1, len(ev) + 1))
+    assert [e["year"] for e in ev] == sorted(e["year"] for e in ev)
+    ten = next(e for e in ev if e["year"] == 2010)
+    assert ten["start"] == "2010-04-19" and ten["end"] == "2010-05-26" and ten["status_text"] == "carried out" and ten["sources"][0]["url"].startswith("https://")
+    assert next(e for e in ev if e["year"] == 2007)["start"] is None                      # a year with no dates is listed, not drawn
+    assert rv.events("heron") == []
