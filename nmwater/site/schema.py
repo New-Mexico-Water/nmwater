@@ -229,6 +229,27 @@ def reservoir_problems(root: Path, man: dict) -> list[str]:
         if [e["n"] for e in d["events"]] != list(range(1, len(d["events"]) + 1)):
             out.append(f"{w}: events are not numbered 1, 2, 3 in order")
         out += [f"{w}: event {e['n']} ends before it starts" for e in d["events"] if e["start"] and e["end"] and e["end"] < e["start"]]
+        slugs_e = [e["slug"] for e in d["events"] if e["page"]]
+        if len(set(slugs_e)) != len(slugs_e):
+            out.append(f"{w}: two events with a page share a slug")
+        out += [f"{w}: event {e['n']} has a page but no start date" for e in d["events"] if e["page"] and not e["start"]]
+        for e in d["events"]:
+            if not e["page"]:
+                continue
+            ef = base / r["slug"] / "events" / f"{e['slug']}.json"
+            if not ef.exists():
+                out.append(f"{w}: {ef} is missing")
+                continue
+            page = json.loads(ef.read_text())
+            bad_e = _validate(page, "reservoir_event", f"reservoirs/{r['slug']}/events/{e['slug']}.json")
+            out += bad_e
+            if bad_e:
+                continue
+            nw = len(page["window"]["dates"])
+            if nw == 0 or any(len(v) != nw for v in page["window"].values()):
+                out.append(f"{w}/events/{e['slug']}: the window is empty or its arrays differ in length")
+            if page["event"]["slug"] != e["slug"] or page["reservoir"]["slug"] != r["slug"]:
+                out.append(f"{w}/events/{e['slug']}: names another event or reservoir")
         na = len(d["annual"]["years"])
         short = [k for k, v in d["annual"].items() if isinstance(v, list) and len(v) != na]
         if short:

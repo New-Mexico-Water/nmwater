@@ -82,6 +82,18 @@ def test_owner_names_are_tidied():
 from tests.test_site_bundle import edit, make_bundle                      # noqa: E402
 
 
+EVENT = {"n": 1, "year": 2026, "slug": "2026-spring-pulse", "title": "2026: a spring pulse", "kind": "spring pulse", "kind_text": "A short planned rise in flow.", "evidence": "report", "status": "carried_out",
+         "status_text": "carried out", "start": "2026-04-19", "end": "2026-05-26", "dates_approximate": False, "stored_af": 100.0, "peak_release_cfs": 500.0, "who": "w", "why": "y", "water": None,
+         "what": "w", "not_stated": ["the cost"], "page": True, "sources": [{"title": "t", "url": "https://example.org/x"}]}
+
+
+def make_event_page(base):
+    (base / "heron-reservoir" / "events").mkdir(exist_ok=True)
+    page = {"schema_version": 2, "reservoir": {"slug": "heron-reservoir", "key": "heron", "name": "Heron Reservoir", "dam": None, "river": None, "rivers": []}, "event": EVENT, "kind_text": EVENT["kind_text"],
+            "window": {"dates": ["2026-04-19", "2026-04-20"], "storage_af": [1.0, 2.0], "inflow_cfs": [None, None], "release_cfs": [3.0, 4.0]}, "record_through": "2026-09-28", "other_events": []}
+    (base / "heron-reservoir" / "events" / "2026-spring-pulse.json").write_text(json.dumps(page))
+
+
 def make_reservoirs(root, man):
     base = root / "reservoirs"
     (base / "heron-reservoir").mkdir(parents=True)
@@ -100,8 +112,7 @@ def make_reservoirs(root, man):
             "status": status, "daily": daily, "normal": {"basis": "30 years", "years": [1991], "baseline": "1991-2020", "window_days": 3}, "annual": ann,
             "capacity": {"basis": "operator_table", "primary_pool": "full", "pools": [], "eras": [], "override": None, "table": None, "validation": None},
             "history": {"dates": ["2026-09-20", "2026-09-27"], "storage_af": [1.0, 2.0], "inflow_cfs": [None, None], "release_cfs": [3.0, None]},
-            "events": [{"n": 1, "year": 2026, "kind": "spring pulse", "status": "carried_out", "status_text": "carried out", "start": "2026-04-19", "end": "2026-05-26", "dates_approximate": False,
-                        "stored_af": 100.0, "peak_release_cfs": 500.0, "what": "w", "sources": [{"title": "t", "url": "https://example.org/x"}]}],
+            "events": [EVENT],
             "provenance": {"series": [], "credits": []}, "guidance": {"summary": "s", "uses": [], "cautions": []}, "dam_facts": {}, "files": {"csv": []}}
     (base / "heron-reservoir" / "fill.json").write_text(json.dumps(fill))
     row = {"slug": "heron-reservoir", "key": "heron", "name": "Heron Reservoir", "dam": "Heron Dam", "basin": "Rio Grande", "role": "storage", "measure": "percent_full",
@@ -120,8 +131,15 @@ def test_reservoir_section_validates_and_catches_inconsistencies(tmp_path):
     make_bundle(tmp_path)
     man = json.loads((tmp_path / "manifest.json").read_text())
     base = make_reservoirs(tmp_path, man)
+    make_event_page(base)
     assert sch.validate_bundle(tmp_path) == []
     f = base / "heron-reservoir"
+    edit(f / "events", "2026-spring-pulse.json", lambda o: o["window"].update(release_cfs=[1.0]))
+    assert any("window is empty or its arrays differ" in p for p in sch.validate_bundle(tmp_path))
+    edit(f / "events", "2026-spring-pulse.json", lambda o: o["window"].update(release_cfs=[3.0, 4.0]))
+    (f / "events" / "2026-spring-pulse.json").rename(f / "events" / "gone.json")
+    assert any("2026-spring-pulse.json is missing" in p for p in sch.validate_bundle(tmp_path))
+    (f / "events" / "gone.json").rename(f / "events" / "2026-spring-pulse.json")
     edit(f, "fill.json", lambda o: o["daily"].update(release_cfs=[1.0]))
     assert any("daily arrays differ" in p for p in sch.validate_bundle(tmp_path))
     edit(f, "fill.json", lambda o: o["daily"].update(release_cfs=[3.0, 3.0, 3.0]))
@@ -171,5 +189,21 @@ def test_events_are_numbered_oldest_first_and_carry_their_sources():
     assert [e["year"] for e in ev] == sorted(e["year"] for e in ev)
     ten = next(e for e in ev if e["year"] == 2010)
     assert ten["start"] == "2010-04-19" and ten["end"] == "2010-05-26" and ten["status_text"] == "carried out" and ten["sources"][0]["url"].startswith("https://")
-    assert next(e for e in ev if e["year"] == 2007)["start"] is None                      # a year with no dates is listed, not drawn
+    assert ten["page"] and ten["slug"] == "2010-spring-pulse" and "silvery minnow" in ten["kind_text"] and ten["who"] and ten["why"]
+    assert next(e for e in ev if e["year"] == 2007)["start"] is None and not next(e for e in ev if e["year"] == 2007)["page"]      # a year with no dates is listed, not drawn, and has no page
+    assert not any(e["page"] for e in ev if e["status"] not in ("carried_out", "occurred"))
+    may = next(e for e in ev if e["year"] == 2026)
+    assert may["page"] and may["end"] is None and may["evidence"] == "news" and any("volume in acre-feet" in x for x in may["not_stated"])
     assert rv.events("heron") == []
+
+
+def test_event_window_covers_the_days_around_an_event_and_stops_where_the_record_does():
+    idx = pd.date_range("2026-01-01", "2026-06-10")
+    st = pd.DataFrame({"date": idx, "stor": np.arange(len(idx), dtype=float)})
+    rel = pd.DataFrame({"date": idx, "value": [100.0] * len(idx)})
+    ev = {"start": "2026-05-18", "end": None}
+    w = sr.event_window(st, {"release": rel, "inflow": None}, ev)
+    assert w["dates"][0] == "2026-04-27" and w["dates"][-1] == "2026-06-10"                  # 21 days before a start-only event, 30 after; the record ends 10 June
+    assert len(w["dates"]) == len(w["storage_af"]) == len(w["release_cfs"]) == len(w["inflow_cfs"]) and set(w["inflow_cfs"]) == {None}
+    ended = sr.event_window(st, {"release": None}, {"start": "2026-03-01", "end": "2026-03-10"})
+    assert ended["dates"][0] == "2026-01-30" and ended["dates"][-1] == "2026-04-09"            # 30 days before to 30 days after the end

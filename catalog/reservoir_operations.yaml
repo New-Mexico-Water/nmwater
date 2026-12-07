@@ -1,13 +1,39 @@
-# Documented departures from a reservoir's normal operation that shape the numbers in the reservoir reports: spring pulse "deviations", emergency deviations, and approved
-# temporary changes. Read by nmwater/derived/reservoirs.py: each reservoir's annual table gets a `documented_operation` column and its report a "Documented operations" table.
-# Issue #33.
+# Documented operations and events at reservoirs that shape the numbers in the reservoir reports and the graphs and pages on the website: spring pulse releases, emergency and
+# storage deviations, approved temporary changes, floods held behind a plug. Read by nmwater/derived/reservoirs.py. Issue #33.
 #
-# Rules: a year is listed only for what a document says; the data alone never labels a year (flood operations raise a lake too: Cochiti rose 45,000 af in 2005 and 60,000 af
-# in 2023). Facts in our own words with a link; the documents themselves are not kept in this repository. Years not listed are not known to be free of operations: no record of
-# them has been read.
+# Rules
+# - A year or event is listed only for what a document says; the data alone never labels one (flood operations raise a lake too: Cochiti rose 45,000 af in 2005 and 60,000 af in 2023).
+# - Facts in our own words with a link. The documents themselves are not kept in this repository, and quotes are short.
+# - `not_stated` says what the sources do not give, so a reader is never left to assume it.
+# - `title` is the plain-language name of the entry, `slug` its address (/reservoirs/<reservoir>/<slug>/).
+# - An entry with `start` is drawn on the reservoir's graph (a band from `start` to `end`, one day when `end` is missing). A page of its own is made for each entry that is `carried_out`
+#   or `occurred` and has a `start`. Entries without dates are listed on the reservoir's page only.
+# - `evidence`: report (an agency's own report) or news (a news or blog account of an agency's action, not an agency notice).
 #
-# status: occurred (an event, not an operation: a flood held behind a sediment plug) | carried_out | approved (approved, with no statement read of what was done) | not_carried_out (approved but not done) | not_possible (no authority that year) |
-#         unconfirmed (a document points to it, none read says it happened)
+# status: occurred (an event, not an operation: a flood held behind a sediment plug) | carried_out | approved (approved, with no statement read of what was done) |
+#         not_carried_out (approved but not done) | not_possible (no authority that year) | unconfirmed (a document points to it, none read says it happened)
+#
+# kinds: the plain-language meaning shown with each event.
+kinds:
+  spring pulse: >-
+    A short, planned rise in a river's flow made to imitate a natural spring flood. A dam holds back some of the spring runoff and lets it out together, or releases extra stored water.
+    On the Middle Rio Grande it is used to cue the endangered Rio Grande silvery minnow to spawn and to spread water over the river's banks. When a Corps flood-control dam does it outside
+    its normal schedule it is called a deviation, and the Rio Grande Compact Commission has to agree to it.
+  pulse for riverside forest: >-
+    A short release of stored water meant to wet the riverside forest (the bosque, mostly cottonwoods) along the Middle Rio Grande, which has been drying out as the river does.
+    It is an experiment, not a routine operation.
+  emergency deviation: >-
+    A temporary change from a dam's normal release schedule made for safety, not for the river's ecology. At Cochiti in June 2019 releases were cut to relieve pressure on levees
+    downstream, so water was held back for two weeks.
+  storage deviation: >-
+    Permission from the Corps for a dam to hold water it would not normally hold. At Abiquiu it allowed native Rio Grande water belonging to six Middle Rio Grande Pueblos
+    (their "prior and paramount" water) to be stored while El Vado Dam was limited by repairs.
+  temporary modification for spawning: >-
+    A change to a reservoir's usual operating rules, approved by the Rio Grande Compact Commission for a limited time, so that native water could be stored in spring and released as a
+    pulse for silvery minnow spawning. At El Vado it applied in May and June of 2015 and 2016.
+  flood storage behind a sediment plug: >-
+    Not an operation. A flood brought so much mud and sand that a plug of sediment blocked the river below the dam, and the dam's lake held the flood water until the plug was dug out.
+
 sources:
   rgcc2010: {title: "Rio Grande Compact Commission, annual report for 2010", url: "https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC_2010.pdf"}
   rgcc2013: {title: "Rio Grande Compact Commission, annual report for 2013", url: "https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC%202013.pdf"}
@@ -18,40 +44,195 @@ sources:
   usbr2024: {title: "Bureau of Reclamation, calendar year 2024 report to the Compact Commission", url: "https://www.usbr.gov/uc/DocLibrary/Reports/RioGrandeCompactCommission/uc-2024report-riograndecompactcommission-508-aao-20250300.pdf"}
   usace_ea: {title: "U.S. Army Corps of Engineers, draft environmental assessment for a temporary deviation at Cochiti (the Corps' site refuses automated reading; seen only as a search summary)", url: "https://www.spa.usace.army.mil/Portals/16/docs/environmental/fonsi/2019/Cochiti_Deviation_EA_05142008.pdf?ver=2019-07-01-162327-050"}
   utton2022: {title: "Utton Center, The Law of the Rio Chama (2022)", url: "https://www.usbr.gov/watersmart/pilots/docs/riochama/Utton-2022.pdf"}
+  inkstain_2026_05: {title: "InkStain, Federal managers increase release for the silvery minnow (19 May 2026)", url: "https://www.inkstain.net/2026/05/2026-05-19-federal-managers-increase-release-for-the-silvery-minnow/"}
+  coyotegulch_2026_09: {title: "Coyote Gulch, Chasing the water (7 September 2026, quoting InkStain)", url: "https://coyotegulch.blog/2026/09/07/chasing-the-water-john-fleck-inkstain-net-riogrande-newmexico/"}
 
 reservoirs:
   cochiti:
     note: >-
       The Corps' authority for spawning and recruitment deviations expired in 2013; Congress authorized temporary deviations at Cochiti and Jemez Canyon again for five years in the
-      Water Resources Development Act of 2018. No record read for 2008, 2017 or 2020 onward says whether any ran.
+      Water Resources Development Act of 2018. No record read for 2008, 2017 or 2020 onward (apart from May 2026, below) says whether any ran. A pulse made from water in another
+      reservoir, as in 2026, does not store water at Cochiti: it shows in the release graph, not the storage line.
     years:
-      - {year: 2007, kind: spring pulse, status: unconfirmed, sources: [usace_ea, utton2022],
-         what: "A one-year deviation to shape the spring flow for silvery minnow spawning is described in Corps documents. Stored water here rose about 9,400 acre-feet, peaking 19 May."}
-      - {year: 2009, kind: spring pulse, status: unconfirmed, sources: [rgcc2010, utton2022],
-         what: "The Commission approved, with conditions, a five-year strategy of recruitment and overbank deviations at Cochiti and Jemez Canyon. Stored water here rose about 9,500 acre-feet, peaking 1 June; no record read says a deviation ran."}
-      - {year: 2010, kind: spring pulse, status: carried_out, start: 2010-04-19, end: 2010-05-26, stored_af: 29100, peak_release_cfs: 6045, sources: [rgcc2010],
-         what: "Native inflow stored from 19 April and released from 19 May for silvery minnow and southwestern willow flycatcher habitat; the highest release was on 21 May. The 538 acre-feet of added losses was made up in December."}
-      - {year: 2013, kind: spring pulse, status: not_carried_out, sources: [rgcc2013],
-         what: "The Commission approved the Corps' request, but the spring runoff was too low to carry it out. The flood storage that year is something else: in September about 26,000 acre-feet of flood water was held behind a sediment plug in the river downstream and released in October."}
-      - {year: 2013, kind: flood storage behind a sediment plug, status: occurred, start: 2013-09-01, end: 2013-10-31, dates_approximate: true, stored_af: 26000, sources: [rgcc2013],
-         what: "Not a deviation: historic September rains formed a sediment plug in the river below the dam, about 26,000 acre-feet of flood water was held, and it was released in October after Reclamation dug a channel through the plug. Only the months are known."}
-      - {year: 2014, kind: spring pulse, status: not_possible, sources: [rgcc2013, rgcc2014],
-         what: "The Corps reported that its spawning and recruitment deviation authority had expired in 2013."}
-      - {year: 2015, kind: spring pulse, status: not_possible, sources: [rgcc2014],
-         what: "The Corps again reported no authority; Congressional authorization would be needed."}
-      - {year: 2019, kind: emergency deviation, status: carried_out, start: 2019-06-17, end: 2019-07-01, stored_af: 2200, sources: [usace2019],
-         what: "Not a spawning pulse: at the Middle Rio Grande Conservancy District's request, to protect failing levees downstream, releases were cut to 5,500 cfs and the water held back was released by 1 July."}
+      - year: 2007
+        kind: spring pulse
+        slug: 2007-spring-pulse
+        title: "2007: a spring pulse at Cochiti Lake (not confirmed)"
+        status: unconfirmed
+        evidence: report
+        sources: [usace_ea, utton2022]
+        what: "A one-year deviation to shape the spring flow for silvery minnow spawning is described in Corps documents. Stored water here rose about 9,400 acre-feet, peaking 19 May."
+        not_stated: ["whether the deviation was carried out", "dates of storage and release", "the volume stored", "the release rate"]
+      - year: 2009
+        kind: spring pulse
+        slug: 2009-spring-pulse
+        title: "2009: a spring pulse at Cochiti Lake (not confirmed)"
+        status: unconfirmed
+        evidence: report
+        sources: [rgcc2010, utton2022]
+        what: "The Commission approved, with conditions, a five-year strategy of recruitment and overbank deviations at Cochiti and Jemez Canyon. Stored water here rose about 9,500 acre-feet, peaking 1 June; no record read says a deviation ran."
+        not_stated: ["whether a deviation was carried out in 2009", "dates", "the volume stored"]
+      - year: 2010
+        kind: spring pulse
+        slug: 2010-spring-pulse
+        title: "2010: a spring pulse from Cochiti Lake for the silvery minnow"
+        status: carried_out
+        evidence: report
+        start: 2010-04-19
+        end: 2010-05-26
+        stored_af: 29100
+        peak_release_cfs: 6045
+        who: "The Army Corps of Engineers, with the advice and consent of the Rio Grande Compact Commission (given 26 March 2010)."
+        why: "To help the endangered Rio Grande silvery minnow and the southwestern willow flycatcher by giving the river below the dam a spring flood: a rising flow for recruitment and water over the banks."
+        water: "Native Rio Grande inflow held in Cochiti's flood pool. New Mexico had to be in credit under the Compact, and the Corps had to arrange water to offset the extra losses."
+        sources: [rgcc2010]
+        what: "Native inflow was stored from 19 April and released from 19 May; the highest release was on 21 May and the stored water was gone by 26 May. The extra water lost to evaporation and use was worked out at 538 acre-feet, and made up by Reclamation in December."
+        not_stated: ["the cost", "how many minnows or birds benefited"]
+      - year: 2013
+        kind: flood storage behind a sediment plug
+        slug: 2013-sediment-plug-flood-storage
+        title: "2013: flood water held at Cochiti behind a sediment plug"
+        status: occurred
+        evidence: report
+        start: 2013-09-01
+        end: 2013-10-31
+        dates_approximate: true
+        stored_af: 26000
+        who: "Not an operation. Reclamation dug a pilot channel through the plug."
+        why: "Not planned: historic September rains formed sediment plugs in the river, one of which held flood water in the lake."
+        sources: [rgcc2013]
+        what: "About 26,000 acre-feet of flood water was held in Cochiti Lake behind a plug a few miles downstream, and was released in October after Reclamation excavated a channel through it."
+        not_stated: ["exact dates (the report gives only the months)", "peak storage date"]
+      - year: 2013
+        kind: spring pulse
+        slug: 2013-spring-pulse
+        title: "2013: a spring pulse approved but not carried out"
+        status: not_carried_out
+        evidence: report
+        sources: [rgcc2013]
+        what: "The Commission approved the Corps' request, but the spring runoff was too low to carry it out. The flood storage that year is something else: in September about 26,000 acre-feet of flood water was held behind a sediment plug in the river downstream and released in October."
+      - year: 2014
+        kind: spring pulse
+        slug: 2014-spring-pulse
+        title: "2014: no authority for a spring pulse"
+        status: not_possible
+        evidence: report
+        sources: [rgcc2013, rgcc2014]
+        what: "The Corps reported that its spawning and recruitment deviation authority had expired in 2013."
+      - year: 2015
+        kind: spring pulse
+        slug: 2015-spring-pulse
+        title: "2015: no authority for a spring pulse"
+        status: not_possible
+        evidence: report
+        sources: [rgcc2014]
+        what: "The Corps again reported no authority; Congressional authorization would be needed."
+      - year: 2019
+        kind: emergency deviation
+        slug: 2019-levee-emergency-deviation
+        title: "2019: releases cut at Cochiti to protect levees"
+        status: carried_out
+        evidence: report
+        start: 2019-06-17
+        end: 2019-07-01
+        stored_af: 2200
+        who: "The Army Corps of Engineers, at the request of the Middle Rio Grande Conservancy District."
+        why: "After about two months of high flow through Albuquerque, sand boils and sloughing on the levees south of the city threatened a breach. Cutting the release eased the pressure."
+        water: "Spring snowmelt runoff, about 2,200 acre-feet of it held back."
+        sources: [usace2019]
+        what: "Not a spawning pulse. On 17 June the Corps reduced releases from the 5,000 to 6,600 cfs it had been passing to 5,500 cfs, and the water held back was released as inflow fell, by 1 July."
+        not_stated: ["whether any ecological benefit was intended or measured"]
+      - year: 2026
+        kind: spring pulse
+        slug: 2026-spring-pulse
+        title: "2026: a spring pulse through Albuquerque for the silvery minnow"
+        status: carried_out
+        evidence: news
+        start: 2026-05-18
+        who: "The Bureau of Reclamation, at the request of the U.S. Fish and Wildlife Service."
+        why: "To make a brief rise in flow through the Middle Rio Grande, which was drying quickly (about 10 cfs at the Central Avenue bridge before it), to trigger silvery minnow spawning. Crews collected eggs for later release and for breeding stock."
+        water: "San Juan-Chama water that Reclamation leases from contractors who are not using their full share."
+        sources: [inkstain_2026_05]
+        what: "The increase began upstream at Abiquiu Reservoir on the Sunday before (17 May, worked out from the report) and the release from Cochiti was raised by 250 cfs on 18 May. A pulse of this kind does not change Cochiti's storage; it shows in the release graph."
+        not_stated: ["the end date or total duration", "the volume in acre-feet", "who paid for the lease", "the peak flow reached"]
   abiquiu:
-    note: "No record read describes a spring pulse deviation at Abiquiu."
+    note: >-
+      No record read describes a Corps spring pulse deviation at Abiquiu. The two 2026 pulses begin here, with water stored upstream for other purposes.
     years:
-      - {year: 2022, kind: storage deviation, status: carried_out, sources: [usbr2024],
-         what: "Not a pulse: a deviation allowed native water for the six Middle Rio Grande Pueblos' prior and paramount lands to be stored here while El Vado's storage was limited by construction; it allowed storage through 2024."}
-      - {year: 2024, kind: storage deviation, status: carried_out, start: 2024-01-01, end: 2024-05-04, sources: [usbr2024],
-         what: "Not a pulse: native water for the Pueblos' prior and paramount lands was held from January, the full amount by 4 May."}
+      - year: 2022
+        kind: storage deviation
+        slug: 2022-storage-deviation
+        title: "2022: a deviation lets Abiquiu hold Pueblo water"
+        status: carried_out
+        evidence: report
+        who: "The Army Corps of Engineers issued the deviation."
+        why: "El Vado Dam's storage was limited while it was repaired, so native water for the six Middle Rio Grande Pueblos' prior and paramount lands could not be kept there."
+        sources: [usbr2024]
+        what: "Not a pulse: a deviation allowed native water for the six Middle Rio Grande Pueblos' prior and paramount lands to be stored here; it allowed storage through 2024."
+        not_stated: ["the start date", "the volumes stored in 2022 and 2023"]
+      - year: 2024
+        kind: storage deviation
+        slug: 2024-storage-deviation
+        title: "2024: Abiquiu holds native water for the Pueblos"
+        status: carried_out
+        evidence: report
+        start: 2024-01-01
+        end: 2024-05-04
+        who: "The Bureau of Reclamation and the Bureau of Indian Affairs, under the Corps' deviation."
+        why: "To keep the native Rio Grande water that the six Middle Rio Grande Pueblos' prior and paramount lands call for, while El Vado was being repaired."
+        sources: [usbr2024]
+        what: "Not a pulse: native water for the Pueblos' prior and paramount lands was held from January, the full amount by 4 May. (A sediment plug in the Rio Chama below the dam in June and again in September 2024 also held water here; that was not a deviation.)"
+        not_stated: ["the volume held (the report gives the Pueblos' call, 14,845 acre-feet, not the amount stored)", "the date it was released"]
+      - year: 2026
+        kind: spring pulse
+        slug: 2026-spring-pulse
+        title: "2026: the spring pulse for the silvery minnow begins at Abiquiu"
+        status: carried_out
+        evidence: news
+        start: 2026-05-17
+        who: "The Bureau of Reclamation, at the request of the U.S. Fish and Wildlife Service."
+        why: "To make a brief rise in flow through the Middle Rio Grande to trigger silvery minnow spawning (see the Cochiti entry for the same event)."
+        water: "San Juan-Chama water leased by Reclamation from contractors who are not using their full share."
+        sources: [inkstain_2026_05]
+        what: "The increase started at Abiquiu on the Sunday before (17 May, worked out from the report), a day before the release from Cochiti was raised, and travelled down the Rio Chama and the Rio Grande."
+        not_stated: ["the release rate at Abiquiu", "the end date", "the volume in acre-feet", "who paid for the lease"]
+      - year: 2026
+        kind: pulse for riverside forest
+        slug: 2026-forest-pulse
+        title: "2026: a pulse from Abiquiu to water the riverside forest"
+        status: carried_out
+        evidence: news
+        start: 2026-08-31
+        who: "The Albuquerque Bernalillo County Water Utility Authority, the Middle Rio Grande Conservancy District and Audubon Southwest."
+        why: "An experiment to get water to the cottonwood forest along the Middle Rio Grande, which the utility's board chair described as under extraordinary stress."
+        water: "Water the partners found in storage upstream that was being held for other purposes."
+        sources: [coyotegulch_2026_09]
+        what: "A pulse of several days began from Abiquiu Reservoir at 2 p.m. on Monday 31 August. The account says nobody knew how far the water would reach into the dry Albuquerque stretch of the river."
+        not_stated: ["the end date", "the release rate", "the volume in acre-feet", "who paid", "how far the water reached"]
   el_vado:
     note: "These are Reclamation's temporary changes at El Vado approved by the Compact Commission, not Corps deviations."
     years:
-      - {year: 2015, kind: temporary modification for spawning, status: approved, sources: [rgcc2015],
-         what: "The Commission approved temporary changes to operations in April to June, while the Compact's storage restriction was in effect, to support silvery minnow spawning."}
-      - {year: 2016, kind: temporary modification for spawning, status: carried_out, start: 2016-05-02, end: 2016-06-14, stored_af: 31593, sources: [rgcc2016],
-         what: "Native water stored and released between 2 May and 14 June; the lake peaked near 128,160 acre-feet on 20 May."}
+      - year: 2015
+        kind: temporary modification for spawning
+        slug: 2015-temporary-modification
+        title: "2015: El Vado's rules changed temporarily for silvery minnow spawning (approved)"
+        status: approved
+        evidence: report
+        sources: [rgcc2015]
+        what: "The Commission approved temporary changes to operations in April to June, while the Compact's storage restriction was in effect, to support silvery minnow spawning."
+        not_stated: ["what was stored and released", "the dates"]
+      - year: 2016
+        kind: temporary modification for spawning
+        slug: 2016-temporary-modification
+        title: "2016: a spring pulse from El Vado for the silvery minnow"
+        status: carried_out
+        evidence: report
+        start: 2016-05-02
+        end: 2016-06-14
+        stored_af: 31593
+        who: "The Bureau of Reclamation, under a Resolution of the Rio Grande Compact Commission."
+        why: "To store native water in spring and release it as a pulse for silvery minnow spawning, wetting habitat along the river during the runoff."
+        water: "Native Rio Grande water. The extra depletions (129 acre-feet at El Vado and 507 at Abiquiu) were offset by the New Mexico Interstate Stream Commission's Strategic Water Reserve."
+        sources: [rgcc2016]
+        what: "Native water was stored and released between 2 May and 14 June; the lake peaked near 128,160 acre-feet on 20 May. The U.S. Fish and Wildlife Service reported that the pulse was clearly beneficial to the minnow."
+        not_stated: ["the peak release rate"]

@@ -1,0 +1,287 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Reservoir event",
+ "description": "reservoirs/<slug>/events/<event-slug>.json: one documented operation or event at a reservoir (a pulse release, a deviation), with the plain-language meaning of its kind, who did it and why where a source says, what the sources do not say, the sources, and the daily storage and flows around it.",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": 2
+  },
+  "reservoir": {
+   "type": "object",
+   "properties": {
+    "slug": {
+     "type": "string"
+    },
+    "key": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "dam": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "river": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "rivers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "slug": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "slug",
+       "name"
+      ]
+     }
+    }
+   },
+   "required": [
+    "slug",
+    "key",
+    "name",
+    "rivers"
+   ]
+  },
+  "event": {
+   "type": "object",
+   "properties": {
+    "n": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "year": {
+     "type": "integer"
+    },
+    "kind": {
+     "type": "string"
+    },
+    "status": {
+     "enum": [
+      "occurred",
+      "carried_out",
+      "approved",
+      "not_carried_out",
+      "not_possible",
+      "unconfirmed"
+     ]
+    },
+    "status_text": {
+     "type": "string"
+    },
+    "start": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "end": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+     "description": "The last day. May be missing when only a start date is known."
+    },
+    "dates_approximate": {
+     "type": "boolean"
+    },
+    "stored_af": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "peak_release_cfs": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "what": {
+     "type": "string"
+    },
+    "sources": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "properties": {
+       "title": {
+        "type": "string"
+       },
+       "url": {
+        "type": "string",
+        "pattern": "^https://"
+       }
+      },
+      "required": [
+       "title",
+       "url"
+      ]
+     }
+    },
+    "slug": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "kind_text": {
+     "type": "string"
+    },
+    "evidence": {
+     "enum": [
+      "report",
+      "news"
+     ]
+    },
+    "who": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "why": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "water": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "not_stated": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "page": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "n",
+    "year",
+    "kind",
+    "status",
+    "status_text",
+    "start",
+    "end",
+    "dates_approximate",
+    "what",
+    "sources",
+    "slug",
+    "title",
+    "kind_text",
+    "evidence",
+    "not_stated",
+    "page"
+   ],
+   "additionalProperties": true
+  },
+  "kind_text": {
+   "type": "string"
+  },
+  "window": {
+   "type": "object",
+   "properties": {
+    "dates": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     }
+    },
+    "storage_af": {
+     "type": "array",
+     "items": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    },
+    "inflow_cfs": {
+     "type": "array",
+     "items": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    },
+    "release_cfs": {
+     "type": "array",
+     "items": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   },
+   "required": [
+    "dates",
+    "storage_af",
+    "inflow_cfs",
+    "release_cfs"
+   ]
+  },
+  "record_through": {
+   "type": "string",
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+  },
+  "other_events": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "page": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "slug",
+     "title",
+     "page"
+    ]
+   }
+  }
+ },
+ "required": [
+  "schema_version",
+  "reservoir",
+  "event",
+  "kind_text",
+  "window",
+  "record_through",
+  "other_events"
+ ],
+ "additionalProperties": true
+}

@@ -109,6 +109,21 @@ def dam_facts(nid_row: dict, cfg: dict) -> dict:
             "nid_max_storage_af": num("NID Storage (Acre-Ft)"), "nid_normal_storage_af": num("Normal Storage (Acre-Ft)")}
 
 
+def event_window(st: pd.DataFrame, flows: dict, ev: dict) -> dict:
+    """Daily storage, inflow and release around an event, for the event's own page: from 30 days before it (21 when it has no end date, a pulse of a few days) to 30 days after its end (or after
+    its start when it has none), as far as the record goes. Short, so that the pulse is not lost beside a flood weeks away. Days with no value are null."""
+    a = pd.Timestamp(ev["start"]) - pd.Timedelta(days=30 if ev["end"] else 21)
+    b = pd.Timestamp(ev["end"] or ev["start"]) + pd.Timedelta(days=30)
+    days = pd.date_range(max(a, pd.Timestamp(st["date"].min())), min(b, pd.Timestamp(st["date"].max())))
+    stor = st.set_index(pd.to_datetime(st["date"]))["stor"].reindex(days)
+    out = {"dates": [d.strftime("%Y-%m-%d") for d in days], "storage_af": [None if pd.isna(v) else round(float(v), 1) for v in stor]}
+    for name, key in (("inflow_cfs", "inflow"), ("release_cfs", "release")):
+        f = flows.get(key)
+        w = None if f is None or not len(f) else f.set_index(pd.to_datetime(f["date"]))["value"].groupby(level=0).mean().reindex(days)
+        out[name] = [None] * len(days) if w is None else [None if pd.isna(v) else round(float(v), 1) for v in w]
+    return out
+
+
 def history_weekly(st: pd.DataFrame, flows: dict) -> dict:
     """The whole record in weeks (each week named by its last day, a Sunday): mean storage, and mean inflow and release in cfs where the reservoir has them. A pulse of a few weeks
     shows at this resolution; 50 years of daily values would not travel well. Weeks with no value are null."""
@@ -226,6 +241,15 @@ def export_one(con, key: str, cfg: dict, nid: dict, out: Path, rivers: dict[str,
     }
     d = out / "reservoirs" / slug
     d.mkdir(parents=True, exist_ok=True)
+    for ev in fill["events"]:                                   # a page of its own for each event that has dates and happened
+        if not ev["page"]:
+            continue
+        page = {"schema_version": SCHEMA_VERSION, "reservoir": {"slug": slug, "key": key, "name": cfg["name"], "dam": cfg.get("dam"), "river": cfg.get("river"),
+                                                                "rivers": fill["rivers"]},
+                "event": ev, "kind_text": ev["kind_text"], "window": event_window(st, fl, ev), "record_through": latest.date,
+                "other_events": [{"slug": o["slug"], "title": o["title"], "page": o["page"]} for o in fill["events"] if o["slug"] != ev["slug"] or o["n"] != ev["n"]]}
+        (d / "events").mkdir(exist_ok=True)
+        (d / "events" / f"{ev['slug']}.json").write_text(json.dumps(clean(page), separators=(",", ":"), allow_nan=False), encoding="utf-8")
     (d / "fill.json").write_text(json.dumps(clean(fill), separators=(",", ":"), allow_nan=False), encoding="utf-8")
     if csv:
         r["annual"].to_csv(d / "annual_fill.csv", index=False)

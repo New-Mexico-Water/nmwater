@@ -739,7 +739,8 @@
        "string",
        "null"
       ],
-      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The last day. May be missing when only a start date is known."
      },
      "dates_approximate": {
       "type": "boolean"
@@ -778,6 +779,48 @@
         "url"
        ]
       }
+     },
+     "slug": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "kind_text": {
+      "type": "string"
+     },
+     "evidence": {
+      "enum": [
+       "report",
+       "news"
+      ]
+     },
+     "who": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "why": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "water": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "not_stated": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "page": {
+      "type": "boolean"
      }
     },
     "required": [
@@ -790,7 +833,13 @@
      "end",
      "dates_approximate",
      "what",
-     "sources"
+     "sources",
+     "slug",
+     "title",
+     "kind_text",
+     "evidence",
+     "not_stated",
+     "page"
     ],
     "additionalProperties": true
    }

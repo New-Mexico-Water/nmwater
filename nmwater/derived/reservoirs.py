@@ -34,6 +34,12 @@ def operations(key: str, path=None) -> tuple[list[dict], dict, str]:
     return sorted(entry.get("years", []), key=lambda o: o["year"]), doc.get("sources", {}), entry.get("note", "")
 
 
+def operation_kinds(path=None) -> dict[str, str]:
+    """{kind: its plain-language meaning} from the same file."""
+    path = path or OPERATIONS
+    return {k: " ".join(str(v).split()) for k, v in ((yaml.safe_load(path.read_text()) or {}).get("kinds") or {}).items()} if path.exists() else {}
+
+
 def operation_labels(ops: list[dict]) -> dict[int, str]:
     """{year: "spring pulse (carried out)"}, several joined with "; "."""
     out: dict[int, list[str]] = {}
@@ -594,14 +600,22 @@ def normal_for_date(st: pd.DataFrame) -> dict | None:
     return {"years": [int(y) for y in years], "basis": f"{len(years)} years of {BASELINE[0]}-{BASELINE[1]} whose capacity figure is published, current-table, high- or medium-confidence", **out, "_samples": samples}
 
 
+PAGE_STATUS = ("carried_out", "occurred")
+
+
 def events(key: str, path=None) -> list[dict]:
-    """The documented operations of a reservoir as chart events, oldest first: numbered, with the status in words and the sources as {title, url}. Entries with no dates are kept
-    (they are listed under the chart) with start and end None."""
+    """The documented operations of a reservoir as chart and page events, oldest first: numbered, with the status in words, the plain-language meaning of the kind, who did it and why where a
+    source says, what the sources do not say, and the sources as {title, url}. `page` is true for an entry that has dates and was carried out or occurred: the website makes a page of its own
+    for it. Entries without dates are kept (they are listed under the chart) with start and end None."""
     ops, sources, _note = operations(key, path)
+    kinds = operation_kinds(path)
     out = []
     for n, o in enumerate(sorted(ops, key=lambda o: (str(o.get("start") or f"{o['year']}-12-31"), o["kind"])), 1):
-        out.append({"n": n, "year": int(o["year"]), "kind": o["kind"], "status": o["status"], "status_text": OPERATION_STATUS[o["status"]],
+        out.append({"n": n, "year": int(o["year"]), "slug": o["slug"], "title": o["title"], "kind": o["kind"], "kind_text": kinds.get(o["kind"], ""), "evidence": o.get("evidence", "report"),
+                    "status": o["status"], "status_text": OPERATION_STATUS[o["status"]],
                     "start": None if not o.get("start") else str(o["start"]), "end": None if not o.get("end") else str(o["end"]),
                     "dates_approximate": bool(o.get("dates_approximate", False)), "stored_af": o.get("stored_af"), "peak_release_cfs": o.get("peak_release_cfs"),
-                    "what": o["what"], "sources": [{"title": sources[x]["title"], "url": sources[x]["url"]} for x in o["sources"]]})
+                    "who": o.get("who"), "why": o.get("why"), "water": o.get("water"), "what": o["what"], "not_stated": list(o.get("not_stated") or []),
+                    "page": bool(o.get("start")) and o["status"] in PAGE_STATUS,
+                    "sources": [{"title": sources[x]["title"], "url": sources[x]["url"]} for x in o["sources"]]})
     return out
