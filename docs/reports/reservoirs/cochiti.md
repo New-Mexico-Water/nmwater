@@ -40,14 +40,15 @@ Departures from normal operation that a document records, from `catalog/reservoi
 |---|---|---|---|---|---|---|---|
 | 2007 | spring pulse | not confirmed |  |  |  | A one-year deviation to shape the spring flow for silvery minnow spawning is described in Corps documents. Stored water here rose about 9,400 acre-feet, peaking 19 May. | [U.S. Army Corps of Engineers, draft environmental assessment for a temporary deviation at Cochiti (the Corps' site refuses automated reading; seen only as a search summary)](https://www.spa.usace.army.mil/Portals/16/docs/environmental/fonsi/2019/Cochiti_Deviation_EA_05142008.pdf?ver=2019-07-01-162327-050), [Utton Center, The Law of the Rio Chama (2022)](https://www.usbr.gov/watersmart/pilots/docs/riochama/Utton-2022.pdf) |
 | 2009 | spring pulse | not confirmed |  |  |  | The Commission approved, with conditions, a five-year strategy of recruitment and overbank deviations at Cochiti and Jemez Canyon. Stored water here rose about 9,500 acre-feet, peaking 1 June; no record read says a deviation ran. | [Rio Grande Compact Commission, annual report for 2010](https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC_2010.pdf), [Utton Center, The Law of the Rio Chama (2022)](https://www.usbr.gov/watersmart/pilots/docs/riochama/Utton-2022.pdf) |
-| 2010 | spring pulse | carried out | 2010-04-19 to 2010-05-26 | 29,100 | 6,045 | Native inflow stored from 19 April and released from 19 May for silvery minnow and southwestern willow flycatcher habitat; the highest release was on 21 May. The 538 acre-feet of added losses was made up in December. | [Rio Grande Compact Commission, annual report for 2010](https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC_2010.pdf) |
+| 2010 | spring pulse | carried out | 2010-04-19 to 2010-05-26 | 29,100 | 6,045 | Native inflow was stored from 19 April and released from 19 May; the highest release was on 21 May and the stored water was gone by 26 May. The extra water lost to evaporation and use was worked out at 538 acre-feet, and made up by Reclamation in December. | [Rio Grande Compact Commission, annual report for 2010](https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC_2010.pdf) |
+| 2013 | flood storage behind a sediment plug | occurred | 2013-09-01 to 2013-10-31 | 26,000 |  | About 26,000 acre-feet of flood water was held in Cochiti Lake behind a plug a few miles downstream, and was released in October after Reclamation excavated a channel through it. | [Rio Grande Compact Commission, annual report for 2013](https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC%202013.pdf) |
 | 2013 | spring pulse | approved, not carried out |  |  |  | The Commission approved the Corps' request, but the spring runoff was too low to carry it out. The flood storage that year is something else: in September about 26,000 acre-feet of flood water was held behind a sediment plug in the river downstream and released in October. | [Rio Grande Compact Commission, annual report for 2013](https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC%202013.pdf) |
-| 2013 | flood storage behind a sediment plug | occurred | 2013-09-01 to 2013-10-31 | 26,000 |  | Not a deviation: historic September rains formed a sediment plug in the river below the dam, about 26,000 acre-feet of flood water was held, and it was released in October after Reclamation dug a channel through the plug. Only the months are known. | [Rio Grande Compact Commission, annual report for 2013](https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC%202013.pdf) |
 | 2014 | spring pulse | no authority that year |  |  |  | The Corps reported that its spawning and recruitment deviation authority had expired in 2013. | [Rio Grande Compact Commission, annual report for 2013](https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC%202013.pdf), [Rio Grande Compact Commission, annual report for 2014](https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC%202014.pdf) |
 | 2015 | spring pulse | no authority that year |  |  |  | The Corps again reported no authority; Congressional authorization would be needed. | [Rio Grande Compact Commission, annual report for 2014](https://www.ose.nm.gov/Compacts/RioGrande/RGCC%20Reports/RGCC%202014.pdf) |
-| 2019 | emergency deviation | carried out | 2019-06-17 to 2019-07-01 | 2,200 |  | Not a spawning pulse: at the Middle Rio Grande Conservancy District's request, to protect failing levees downstream, releases were cut to 5,500 cfs and the water held back was released by 1 July. | [U.S. Army Corps of Engineers, 2019 Water Management and Civil Works Report to the Compact Commission](https://www.ose.nm.gov/Compacts/RioGrande/Meetings/2020/U.S.%20Army%20Corps%20of%20Engineers%202019%20Final%20Report%20to%20RGCC.pdf) |
+| 2019 | emergency deviation | carried out | 2019-06-17 to 2019-07-01 | 2,200 |  | Not a spawning pulse. On 17 June the Corps reduced releases from the 5,000 to 6,600 cfs it had been passing to 5,500 cfs, and the water held back was released as inflow fell, by 1 July. | [U.S. Army Corps of Engineers, 2019 Water Management and Civil Works Report to the Compact Commission](https://www.ose.nm.gov/Compacts/RioGrande/Meetings/2020/U.S.%20Army%20Corps%20of%20Engineers%202019%20Final%20Report%20to%20RGCC.pdf) |
+| 2026 | spring pulse | carried out | from 2026-05-18 |  |  | The increase began upstream at Abiquiu Reservoir on the Sunday before (17 May, worked out from the report) and the release from Cochiti was raised by 250 cfs on 18 May. A pulse of this kind does not change Cochiti's storage; it shows in the release graph. | [InkStain, Federal managers increase release for the silvery minnow (19 May 2026)](https://www.inkstain.net/2026/05/2026-05-19-federal-managers-increase-release-for-the-silvery-minnow/) |
 
-The Corps' authority for spawning and recruitment deviations expired in 2013; Congress authorized temporary deviations at Cochiti and Jemez Canyon again for five years in the Water Resources Development Act of 2018. No record read for 2008, 2017 or 2020 onward says whether any ran.
+The Corps' authority for spawning and recruitment deviations expired in 2013; Congress authorized temporary deviations at Cochiti and Jemez Canyon again for five years in the Water Resources Development Act of 2018. No record read for 2008, 2017 or 2020 onward (apart from May 2026, below) says whether any ran. A pulse made from water in another reservoir, as in 2026, does not store water at Cochiti: it shows in the release graph, not the storage line.
 
 ## Read before quoting a number
 
@@ -59,19 +60,19 @@ The Corps' authority for spawning and recruitment deviations expired in 2013; Co
 
 | Series | Site | Observations (daily) | From | To |
 |---|---|---|---|---|
-| elevation | `usace_cwms:Cochiti` | 12,392 | 1993-01-02 | 2026-12-06 |
+| elevation | `usace_cwms:Cochiti` | 12,393 | 1993-01-02 | 2026-12-07 |
 | inflow | `usace_cwms:Cochiti` | 12,386 | 1993-01-02 | 2026-12-04 |
-| storage | `usace_cwms:Cochiti` | 12,392 | 1993-01-02 | 2026-12-06 |
-| elevation | `usbr_hydrodata:2696` | 18,967 | 1974-12-31 | 2026-12-04 |
+| storage | `usace_cwms:Cochiti` | 12,393 | 1993-01-02 | 2026-12-07 |
+| elevation | `usbr_hydrodata:2696` | 18,968 | 1974-12-31 | 2026-12-05 |
 | inflow | `usbr_hydrodata:2696` | 9,468 | 2001-01-01 | 2026-12-03 |
-| release | `usbr_hydrodata:2696` | 9,836 | 2000-01-01 | 2026-12-05 |
-| storage | `usbr_hydrodata:2696` | 18,967 | 1974-12-31 | 2026-12-04 |
+| release | `usbr_hydrodata:2696` | 9,837 | 2000-01-01 | 2026-12-06 |
+| storage | `usbr_hydrodata:2696` | 18,968 | 1974-12-31 | 2026-12-05 |
 | storage | `usgs:08317300` | 16,344 | 1973-01-01 | 2017-09-30 |
-| release (gauge below dam) | `usgs:08317400` | 20,521 | 1970-10-01 | 2026-12-06 |
+| release (gauge below dam) | `usgs:08317400` | 20,522 | 1970-10-01 | 2026-12-07 |
 
-Storage is spliced day by day in registry priority order. Days taken from each site: `usbr_hydrodata:2696` 18,966, `usace_cwms:Cochiti` 2.
+Storage is spliced day by day in registry priority order. Days taken from each site: `usbr_hydrodata:2696` 18,967, `usace_cwms:Cochiti` 2.
 
-Agreement where sites overlap, median absolute difference in storage: `usbr_hydrodata:2696` vs `usace_cwms:Cochiti` 65 af over 12,390 shared days; `usace_cwms:Cochiti` vs `usgs:08317300` 71 af over 9,038 shared days.
+Agreement where sites overlap, median absolute difference in storage: `usbr_hydrodata:2696` vs `usace_cwms:Cochiti` 65 af over 12,391 shared days; `usace_cwms:Cochiti` vs `usgs:08317300` 71 af over 9,038 shared days.
 
 Release is taken first from the USGS gauge just below the dam (`usgs:08317400`), which measures what actually leaves the reservoir plus minor local inflow and has a longer record than the operator's reported release; the reported release fills days the gauge lacks.
 
@@ -89,7 +90,7 @@ Sources:
 
 Table note: _Expanded from 1-foot increments to 0.01-foot increments using spline interpolation from legacy system._
 
-**Validation.** Since 2020-01-01, looking up each day's reported elevation in this table reproduces reported storage to a median of 0.0 acre-feet (0.00%), 95th percentile 1.0 acre-feet, over 2,530 days.
+**Validation.** Since 2020-01-01, looking up each day's reported elevation in this table reproduces reported storage to a median of 0.0 acre-feet (0.00%), 95th percentile 1.0 acre-feet, over 2,531 days.
 
 **Pools.** Pools are defined by elevation; capacity is looked up in the current table, so it changes when the table does. The published storage for each level, where the Corps records one, is shown for comparison and often comes from an older table.
 
@@ -129,7 +130,7 @@ Reported storage departs from the current table in earlier years because older t
 | 1994-1998 table | 1994-01-01 to 1998-12-31 | 5337.0-5372.6 | 17,931 | 63,931, high | 601,461, low |
 | 1999-2012 table | 1999-01-01 to 2012-12-31 | 5338.5-5358.0 | 10,867 | 56,044, high | 601,461, low |
 | 2013-2019 table | 2013-01-01 to 2019-12-31 | 5341.4-5358.6 | 4,877 | 49,088, high | 593,249, low |
-| current table | 2020-01-01 to 2026-12-04 | 5341.7-5385.1 | 0 | 44,129, current_table | 570,192, current_table |
+| current table | 2020-01-01 to 2026-12-05 | 5341.7-5385.1 | 0 | 44,129, current_table | 570,192, current_table |
 
 Confidence: `current_table` means reported storage reproduces from the current table; `high` means the lake reached the pool elevation during that era, or came within 10 ft; `medium` within 30 ft; `low` farther, or the monotone fit had to move the estimate more than 2%.
 
@@ -137,7 +138,7 @@ Capacity of the top of conservation fell from 80,368 to 44,129 acre-feet over th
 
 ## What the record shows
 
-Record: 1975 to 2026, 52 years, 18,968 days of storage.
+Record: 1975 to 2026, 52 years, 18,969 days of storage.
 
 Largest use of the flood pool: 1987 peaking at 65.9% of flood capacity on 1987-06-23, 311 days above the conservation pool; 1986 peaking at 50.0% of flood capacity on 1986-07-03, 276 days above the conservation pool; 1985 peaking at 47.0% of flood capacity on 1985-06-28, 267 days above the conservation pool; 1988 peaking at 41.2% of flood capacity on 1988-01-01, 152 days above the conservation pool; 1979 peaking at 30.7% of flood capacity on 1979-06-21, 180 days above the conservation pool.
 
@@ -151,4 +152,4 @@ Annual inflow, complete years: median 768,338 af, largest 1,687,556 af in 1995, 
 
 Highest daily releases, measured below the dam: 9,020 cfs on 1984-05-30; 8,295 cfs on 1985-05-06; 7,230 cfs on 1993-06-04.
 
-2026 so far (340 days): peak 80,233 af, 181.8% of full pool; latest low 41,459 af.
+2026 so far (341 days): peak 80,233 af, 181.8% of full pool; latest low 41,459 af.

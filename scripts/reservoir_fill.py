@@ -144,7 +144,7 @@ def render_notes(con, r: dict, nid: dict) -> str:
               "A year not listed has no record read either way: the data alone does not show whether a rise was a deviation or flood control.", "",
               "| Year | Operation | Status | Dates | Stored, af | Peak release, cfs | What happened | Sources |", "|---|---|---|---|---|---|---|---|"]
         for o in ops:
-            dates = f"{o['start']} to {o['end']}" if o.get("start") else ""
+            dates = (f"{o['start']} to {o['end']}" if o.get("end") else f"from {o['start']}") if o.get("start") else ""
             cites = ", ".join(f"[{sources[x]['title']}]({sources[x]['url']})" for x in o["sources"])
             L.append(f"| {o['year']} | {o['kind']} | {OPERATION_STATUS[o['status']]} | {dates} | {cell(o.get('stored_af'))} | {cell(o.get('peak_release_cfs'))} | {o['what']} | {cites} |")
         L += ["", op_note, ""]
