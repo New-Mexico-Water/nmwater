@@ -81,7 +81,7 @@ sources:
       - reservoir_data/2688/29
 
   usbr_rise:
-    update: {kinds: [data], known_stale: "newest reading 2025-10-14; not yet checked whether RISE stopped or the fetch is failing (issue #48)"}                    # survey tables (acap) are static
+    update: {kinds: [data], known_stale: "the series we fetch ended: RISE lists the four research gauges (ADLP, stage and streamflow) as ending 2025-10-14 and the four sediment-chemistry sets (bgndrf) as ending 2022-12-15, and the fetch asks for each every night and gets nothing newer. Not a fault (issue #48)"}                    # survey tables (acap) are static
     concurrency: 2
     min_interval_s: 0.5
     base_url: https://data.usbr.gov/rise/api
@@ -141,7 +141,7 @@ sources:
     timeout_s: 900
 
   nmwdi_st2:
-    update: {stale_after_days: 45, deep_margin_days: 180, known_stale: "newest reading 2025-06-24; not yet looked into (issue #48)"}
+    update: {stale_after_days: 45, deep_margin_days: 180, known_stale: "the server itself has nothing newer: checked 2026-12-11, its newest observation is 2025-06-24 (apart from one reading dated 2316) and none after 2025-07-01. The feed stopped; ask NMWDI whether the data moved (issue #48)"}
     concurrency: 3
     min_interval_s: 0.2
     base_url: https://st2.newmexicowaterdata.org/FROST-Server/v1.1
