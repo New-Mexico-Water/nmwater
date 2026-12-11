@@ -240,6 +240,52 @@ def compact(
     console.print(f"compacted {len(tabs)} appended tables, removed {sum(tabs.values()):,} duplicate rows")
 
 
+def _freshness(st, names: list[str], last: dict[str, str], today: date) -> list:
+    """The findings of nmwater.core.freshness.check_data for the sources `names`, from the catalog's newest observation of each (and the SNODAS grids)."""
+    import duckdb
+
+    from .core import freshness as fr
+
+    newest: dict[str, date] = dict(fr.grid_newest(st.data_dir / "grids"))
+    con = duckdb.connect(str(st.duckdb_path), read_only=True)
+    try:
+        con.execute("SET TimeZone='UTC'")
+        for src, d in con.execute("select source, max(last_datetime)::date from site_variables where last_datetime <= now() + interval 2 day group by 1").fetchall():
+            newest[src] = d
+    finally:
+        con.close()
+    policies = {n: st.source_config(n).options.get("update") or {} for n in names}
+    return fr.check_data(newest, last, policies, today)
+
+
+def _print_findings(findings: list) -> None:
+    if not findings:
+        console.print("[green]every source that is fetched has data newer than its limit[/green]")
+        return
+    t = Table("source", "level", "what")
+    for f in findings:
+        t.add_row(f.source, {"stale": "[red]stale[/red]", "lost": "[red]data lost[/red]", "at_risk": "[yellow]at risk[/yellow]", "known": "known"}[f.level], f.message)
+    console.print(t)
+
+
+@app.command()
+def freshness(data_dir: Optional[Path] = typer.Option(None, "--data-dir")):
+    """Is every fetched source still bringing in new data? Lists sources whose newest observation in the catalog is older than their limit (config/sources.yaml, `update:`), and rolling-window
+    sources whose last good fetch is older than what the provider keeps. Exit 1 if any fails. `nmwater update` makes the same check after every run."""
+    from .core import freshness as fr
+
+    ctx = _ctx(data_dir)
+    st = ctx.settings
+    names = _resolve(["all"])
+    last = ctx.ledger.last_successful_fetch()
+    today = date.today()
+    findings = _freshness(st, names, last, today) + fr.check_gaps(last, {n: st.source_config(n).options.get("update") or {} for n in names}, today)
+    ctx.ledger.close()
+    _print_findings(findings)
+    if any(f.failing for f in findings):
+        raise typer.Exit(1)
+
+
 @app.command()
 def update(
     sources: list[str] = typer.Argument(None, help="sources to update (default: all with an update policy)"),
@@ -281,6 +327,9 @@ def update(
     # --since names its own start, so it is a revision run that does not count towards the schedule
     revising = True if fixed else (revise if revise is not None else revision_due(state_path, date.today(), revise_every_days))
     margin = margin_days if revising else routine_margin_days
+    from .core import freshness as fr
+
+    deep = bool(revising and not fixed and fr.deep_due(state_path, date.today()))
     console.print(f"[bold]{'revision run' if revising else 'routine run'}[/bold]: "
                   + (f"looking back {margin} days to pick up revised values" if revising and not fixed else f"since {fixed}" if fixed
                      else f"new data only ({margin}-day overlap); the next revision run is due "
@@ -324,8 +373,13 @@ def update(
         basis = f"last fetch {ran}"
         if cov and cov < ran and (ran - cov).days <= 90:
             ran, basis = cov, f"newest data {cov}"
-        plan.append((name, "delta", ran - timedelta(days=margin), kinds_now, basis))
+        look = max(margin, int(pol.get("deep_margin_days", 0))) if deep else margin        # a deep night looks further back for sources that load old records late
+        plan.append((name, "delta", ran - timedelta(days=look), kinds_now, basis + (f"; deep look-back {look} days" if look > margin else "")))
 
+    gaps = fr.check_gaps(last, {n: st.source_config(n).options.get("update") or {} for n in names}, date.today())
+    if gaps:
+        console.rule("gaps since the last fetch")
+        _print_findings(gaps)
     t = Table("source", "policy", "since", "kinds", "note")
     for name, pol, sd, kinds, note in plan:
         t.add_row(name, pol, sd.isoformat() if sd else "", ",".join(kinds or []), note)
@@ -426,9 +480,24 @@ def update(
         extra.append(UpdateRow(update_id=uid, source="_catalog_build", policy="summary", status=cstat,
                                fetch_seconds=round(time.monotonic() - t0, 1),
                                parquet_bytes_after=dir_bytes(st.duckdb_path.parent)))
+    fstat, findings = "ok", []
+    if catalog and cstat == "ok" and st.duckdb_path.exists():
+        console.rule("data freshness")
+        try:
+            findings = _freshness(st, names, ctx.ledger.last_successful_fetch(), date.today()) + gaps
+            _print_findings(findings)
+            bad = sorted({f.source for f in findings if f.failing})
+            fstat = f"{len(bad)} source(s) behind: {', '.join(bad)}" if bad else "ok"
+        except Exception as e:
+            fstat = f"error: {e}"[:200]
+        extra.append(UpdateRow(update_id=uid, source="_freshness", policy="summary", status=fstat, notes="; ".join(f"{f.source}: {f.message}" for f in findings)[:900]))
     done = [r for r in rows if r.policy == "delta"]
     if revising and not fixed:
         record_revision(state_path, date.today())
+    if deep:
+        fr.record_deep(state_path, date.today())
+    elif revising and not fixed:
+        fr.start_deep_clock(state_path, date.today())
     tot = UpdateRow(update_id=uid, source="_total", policy="summary",
                     status=f"{'revision' if revising else 'routine'}: {sum(r.status == 'ok' for r in done)} ok, {sum(r.status == 'partial' for r in done)} "
                            f"partial, {sum(r.status == 'error' for r in done)} error, "
@@ -450,7 +519,7 @@ def update(
     ctx.http.close()
     ctx.ledger.close()
     # a failed derived-series or catalog step leaves the archive fetched but the catalog (and so the website data) behind: say so in the exit code, which the nightly turns into a notification
-    failed = {name: stat for name, stat in (("watershed precipitation", wstat), ("watershed snow", sstat), ("catalog build", cstat)) if stat != "ok"}
+    failed = {name: stat for name, stat in (("watershed precipitation", wstat), ("watershed snow", sstat), ("catalog build", cstat), ("data freshness", fstat)) if stat != "ok"}
     if failed:
         for name, stat in failed.items():
             console.print(f"[red]{name} failed: {stat}[/red]")

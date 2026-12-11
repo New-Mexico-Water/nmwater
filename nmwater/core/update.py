@@ -133,5 +133,10 @@ def revision_due(state_path: Path, today: date, every_days: int = REVISE_EVERY_D
 
 
 def record_revision(state_path: Path, today: date) -> None:
+    try:
+        st = json.loads(state_path.read_text())         # keep the other entries (last_deep)
+    except (OSError, ValueError):
+        st = {}
+    st["last_revision"] = today.isoformat()
     state_path.parent.mkdir(parents=True, exist_ok=True)
-    state_path.write_text(json.dumps({"last_revision": today.isoformat()}) + "\n")
+    state_path.write_text(json.dumps(st) + "\n")

@@ -4,6 +4,11 @@
 # the source's default kinds, starting --margin-days before its last successful fetch.
 #   skip: true, reason: "..."   not fetched by update (reference layers, static or blocked sources)
 #   kinds: [...]                 which data kinds an update covers
+#   stale_after_days: N          the newest reading may be this old before `nmwater update` reports the source as behind (default 7)
+#   known_stale: "reason"        a source already known to be behind: shown with its reason and not counted as a failure
+#   window_days: N               the provider keeps only this many days: a longer gap between two fetches loses data for good
+#   deep_margin_days: N          the look-back on a deep run (every 28 days), for sources that load old records late
+# See nmwater/core/freshness.py.
 defaults:
   concurrency: 2
   min_interval_s: 0.5
@@ -76,7 +81,7 @@ sources:
       - reservoir_data/2688/29
 
   usbr_rise:
-    update: {kinds: [data]}                    # survey tables (acap) are static
+    update: {kinds: [data], known_stale: "newest reading 2025-10-14; not yet checked whether RISE stopped or the fetch is failing (issue #48)"}                    # survey tables (acap) are static
     concurrency: 2
     min_interval_s: 0.5
     base_url: https://data.usbr.gov/rise/api
@@ -98,6 +103,7 @@ sources:
     hourly_elements: ["WTEQ", "SNWD", "PREC", "TOBS", "SMS", "STO", "PRCP"]
 
   noaa_ghcnd:
+    update: {stale_after_days: 14}
     concurrency: 4
     min_interval_s: 0.2
 
@@ -107,6 +113,7 @@ sources:
     min_interval_s: 0.3
 
   noaa_ghcnh:
+    update: {stale_after_days: 10}
     concurrency: 3
     min_interval_s: 0.3
 
@@ -124,19 +131,23 @@ sources:
     window_years: 2
 
   nwps:
+    update: {window_days: 30}
     concurrency: 2
 
   wqp:
+    update: {stale_after_days: 60, deep_margin_days: 180}
     concurrency: 2
     min_interval_s: 1.0
     timeout_s: 900
 
   nmwdi_st2:
+    update: {stale_after_days: 45, deep_margin_days: 180, known_stale: "newest reading 2025-06-24; not yet looked into (issue #48)"}
     concurrency: 3
     min_interval_s: 0.2
     base_url: https://st2.newmexicowaterdata.org/FROST-Server/v1.1
 
   nmed_st2:
+    update: {stale_after_days: 45, deep_margin_days: 180}
     concurrency: 3
     min_interval_s: 0.2
     base_url: https://nmenv.newmexicowaterdata.org/FROST-Server/v1.1
@@ -148,6 +159,7 @@ sources:
     base_url: https://waterdata.nmt.edu/latest
 
   ose_arcgis:
+    update: {stale_after_days: 30}
     concurrency: 2
     min_interval_s: 0.5
     base_url: https://services2.arcgis.com/qXZbWTdPDbTjl7Dy/arcgis/rest/services
@@ -159,7 +171,7 @@ sources:
 
   isc_sevenrivers:
     # the chemistry API has no date filter: every request returns a series' whole history (2,774 requests, ~23 min, nothing new most nights). Water levels take a start date.
-    update: {kinds: [levels], revise_kinds: [levels, chemistry]}
+    update: {kinds: [levels], revise_kinds: [levels, chemistry], stale_after_days: 21}
     concurrency: 2
     base_url: https://nmisc-wf.gladata.com/api
 
@@ -171,6 +183,7 @@ sources:
     verify_ssl: false          # www.ose.nm.gov serves an incomplete TLS chain
 
   usbr_albuq:
+    update: {window_days: 7}
     concurrency: 2
     base_url: https://www.usbr.gov/uc/elpaso/water/RioGrandeProject/RealTimeData
 
@@ -188,6 +201,7 @@ sources:
     bulletin_end: 2006
 
   twdb:
+    update: {stale_after_days: 30}
     concurrency: 1
     timeout_s: 900
 
@@ -251,9 +265,11 @@ sources:
     nid_max_distance_m: 3000
 
   usdm:
+    update: {stale_after_days: 10}
     concurrency: 2
 
   nclimdiv:
+    update: {stale_after_days: 75}
     concurrency: 2
 
   gridmet:
@@ -280,3 +296,5 @@ sources:
     update: {skip: true, reason: "five-year compilations; refresh when a new edition is released"}
   nass:
     update: {skip: true, reason: "census cycle; never completed a fetch"}
+  nclimgrid:
+    update: {stale_after_days: 75}      # monthly
