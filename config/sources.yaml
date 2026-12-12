@@ -141,7 +141,7 @@ sources:
     timeout_s: 900
 
   nmwdi_st2:
-    update: {stale_after_days: 45, deep_margin_days: 180, known_stale: "the server itself has nothing newer: checked 2026-12-11, its newest observation is 2025-06-24 (apart from one reading dated 2316) and none after 2025-07-01. The feed stopped; ask NMWDI whether the data moved (issue #48)"}
+    update: {stale_after_days: 45, deep_margin_days: 180, known_stale: "the server holds nothing newer, and for most agencies nothing for a long time (checked 2026-12-11; newest reading per agency: PVACD 2025-06, Bernalillo County 2025-05, San Acacia reach 2025-03, City of Albuquerque 2025-02, EBID 2024-09, EBWPC 2024-04, OSE Roswell 2020-03). The feed stopped; whether the data moved is asked of NMWDI and the NM Bureau of Geology (issues #11 and #48)"}
     concurrency: 3
     min_interval_s: 0.2
     base_url: https://st2.newmexicowaterdata.org/FROST-Server/v1.1
