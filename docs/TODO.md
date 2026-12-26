@@ -385,6 +385,15 @@ impossible values generically rather than through hand-written checks.
 
 ---
 
+### D10. Groundwater page: say that Seven Rivers is read irregularly — when the page is built
+The site has no groundwater pages yet. When one shows `isc_sevenrivers` water levels, it carries this note:
+
+> The Seven Rivers wells are read on irregular visits, so we can't supply up-to-the-minute or up-to-the-day readings. Check the date beside each reading.
+
+Checked 2026-12-26: the server's newest water level was 2 December, the same as the archive. Across the whole network, two gaps since 2021 were longer than 21 days (28 and 27), which is why its freshness limit is 45 days.
+
+**Open:** the shallow (Pecos Valley alluvium) wells were last read 2 September 2026, after a 210-day gap from February, with 5 reading days in 2026 against 17 to 27 a year in 2022-2025. Ask the Interstate Stream Commission whether shallow-well monitoring was cut back. The freshness check judges the source as a whole, so the artesian readings hide this.
+
 ## E. Deferred by agreement
 **Issues:** [#52](https://github.com/New-Mexico-Water/nmwater/issues/52), [#53](https://github.com/New-Mexico-Water/nmwater/issues/53), [#54](https://github.com/New-Mexico-Water/nmwater/issues/54), [#55](https://github.com/New-Mexico-Water/nmwater/issues/55), [#56](https://github.com/New-Mexico-Water/nmwater/issues/56)
 
