@@ -17,3 +17,11 @@ gauges:
       After the 30 October flood (peak 8.77 ft) the stage did not return to its summer level of 3.3 to 3.7 ft but has stayed at 6.2 to 6.7 ft for three weeks, above the minor flood
       stage of 6.0 ft, with readings as low as 1.3 ft at the flood. The Weather Service's own forecast for the gauge on 21 November was 4 ft and 51 cfs against an observed
       6.4 ft and 1,110 cfs. A river at about 50 cfs does not read 1,100 cfs for weeks: the sensor or its datum probably moved in the flood. Not yet confirmed with the Weather Service.
+  - nwps_id: nwps:ARFN5
+    name: Animas River at Farmington
+    since: 2026-12-25
+    review: 2026-12-29
+    reason: >-
+      The sensor has sent repeated spikes of 30 to 34 ft since 14 December, against a record stage of 16.5 ft and a normal level of about 4 ft. On 23 December at 22:00 Mountain the stage
+      went from 4.08 to 32.83 ft in 15 minutes and back again, and the site announced a major flood peaking at 33.85 ft. USGS (station 09364500) has removed those readings from its
+      record; the Weather Service feed still carries them.

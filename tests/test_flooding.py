@@ -108,3 +108,46 @@ def test_a_gauge_on_the_disabled_list_is_not_checked_and_cannot_start_the_band(t
     th, obs = fl.read(con, pd.Timestamp("2026-11-21 12:00:00", tz="UTC"))
     assert list(th["site_uid"]) == ["nwps:OK"]
     assert set(obs["site_uid"]) <= {"nwps:OK", "nwps:BAD"}
+
+
+def _series(stages, start="2026-12-24 04:00", step="15min"):
+    return pd.DataFrame({"time": pd.date_range(start, periods=len(stages), freq=step, tz="UTC"), "stage": stages, "flow": [None] * len(stages)})
+
+
+ANIMAS = {"lid": "ARFN5", "stage_units": "ft", "minor_stage": 10.0, "moderate_stage": 12.0, "major_stage": 14.0, "record_stage": 16.5}
+
+
+def test_a_sensor_spike_far_above_the_record_is_not_a_flood():
+    """23 December 2026, Animas at Farmington: 4.08 ft, then 33 ft fifteen minutes later, then back."""
+    d = _series([4.08, 4.08, 32.83, 33.83, 33.85, 19.13, 9.79, 4.25])
+    assert list(fl.implausible(d, 16.5)) == [False, False, True, True, True, True, False, False]
+    assert fl.assess(d, ANIMAS)["reached"] is None
+
+
+def test_a_slow_ramp_that_ends_in_a_cliff_is_a_fault_and_so_is_a_spike_still_going_on():
+    ramp = _series([8.3, 10.0, 12.0, 15.0, 18.0, 21.0, 24.0, 27.7, 8.3, 8.3])          # San Juan at Shiprock, 17 December 2026
+    assert fl.implausible(ramp, 14.5).sum() == 5
+    going = _series([4.0, 4.0, 33.0, 33.1])                                             # no way down yet: the jump up is enough
+    assert list(fl.implausible(going, 16.5)) == [False, False, True, True]
+
+
+def test_real_floods_above_the_record_are_kept_and_nothing_is_checked_without_a_record():
+    flash = _series([2.15, 5.85, 7.62, 8.07, 9.27, 8.8, 7.0, 6.0])                      # Galisteo Creek, 24 October 2026: fast, but a river can do it
+    assert not fl.implausible(flash, 6.37).any()
+    slow = _series([9.0, 12.0, 15.0, 17.0, 18.0, 17.0, 14.0])
+    assert not fl.implausible(slow, 16.5).any() and fl.assess(slow, ANIMAS)["reached"] == "major"
+    spike = _series([4.0, 33.0, 33.0, 4.0])
+    assert not fl.implausible(spike, None).any() and not fl.implausible(spike, float("nan")).any()
+
+
+def test_a_jump_across_a_long_gap_is_not_counted():
+    d = pd.DataFrame({"time": pd.to_datetime(["2026-12-01 00:00", "2026-12-03 00:00", "2026-12-03 00:15"], utc=True), "stage": [4.0, 18.0, 18.1], "flow": [None] * 3})
+    assert not fl.implausible(d, 16.5).any()
+
+
+def test_the_record_stage_comes_from_the_crests_on_the_present_datum():
+    from nmwater.sources.nwps import flood_row
+
+    detail = {"flood": {"stageUnits": "ft", "categories": {"minor": {"stage": 10}},
+                        "crests": {"historic": [{"stage": 30.0, "olddatum": True}, {"stage": 16.5, "olddatum": False}, {"stage": -999}]}}}
+    assert flood_row("ARFN5", "nwps:ARFN5", detail)["record_stage"] == 16.5

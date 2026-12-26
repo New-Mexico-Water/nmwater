@@ -221,7 +221,7 @@ def build(settings: Settings) -> Path:
         con.execute(f"CREATE TABLE flood_thresholds AS SELECT * FROM read_parquet('{fl_pq.as_posix()}')")
     else:
         con.execute("CREATE TABLE flood_thresholds (site_uid VARCHAR, lid VARCHAR, stage_units VARCHAR, flow_units VARCHAR"
-                    + "".join(f", {c}_{k} DOUBLE" for c in ("action", "minor", "moderate", "major") for k in ("stage", "flow")) + ")")
+                    + "".join(f", {c}_{k} DOUBLE" for c in ("action", "minor", "moderate", "major") for k in ("stage", "flow")) + ", record_stage DOUBLE)")
 
     # Dam capacity (National Inventory of Dams), matched to a waterbody comid where possible so
     # it joins to reservoir_storage observations via site_waterbodies without name matching.

@@ -4,17 +4,22 @@ The categories are the NWS's own, one set per gauge (nmwater fetch nwps -> refer
 action (the NWS starts to watch the river), minor, moderate and major flooding. They are defined on the river's stage, so the stage decides; a gauge that
 publishes only flows is judged on its flow. We do not set a threshold of our own.
 
+A gauge's sensor can also be wrong for many readings in a row (Animas at Farmington, December 2026: 33.85 ft against a record of 16.5 ft). Readings above the gauge's record stage are
+left out when the run of them starts or ends with a jump no river makes (`implausible`). A real flood above the record that rises and falls gradually is kept.
+
 A single reading is not enough: a spike from ice, debris or a bad transmission would raise a false alarm. A category counts as reached only when two
 readings in a row, about half an hour apart, are at or above it.
 """
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import pandas as pd
 import yaml
 
+log = logging.getLogger("nmwater.flooding")
 CATEGORIES = ("action", "minor", "moderate", "major")
 FLOODING = ("minor", "moderate", "major")           # "action" is below flooding: it is not announced as flooding
 CFS = {"cfs": 1.0, "kcfs": 1000.0}
@@ -44,6 +49,27 @@ def rank_of(stage: float | None, flow: float | None, lv: list[tuple[str, float, 
     return r
 
 
+JUMP_FT, JUMP_OF_RECORD = 5.0, 0.5                 # a change between two readings larger than both of these is not the river
+JUMP_WITHIN = pd.Timedelta(hours=1)
+
+
+def implausible(d: pd.DataFrame, record: float | None) -> pd.Series:
+    """True for the readings (sorted by time, column stage) that belong to a run above the gauge's record stage which is entered, left or crossed by a jump: more than max(JUMP_FT,
+    JUMP_OF_RECORD x record) between readings no more than JUMP_WITHIN apart. All False without a record stage."""
+    bad = pd.Series(False, index=d.index)
+    if record is None or pd.isna(record) or record <= 0 or "stage" not in d:
+        return bad
+    stage = pd.to_numeric(d["stage"], errors="coerce")
+    over = stage > record
+    jump = (stage.diff().abs() > max(JUMP_FT, JUMP_OF_RECORD * record)) & (pd.to_datetime(d["time"]).diff() <= JUMP_WITHIN)
+    run = (over != over.shift()).cumsum()
+    for _, ix in over[over].groupby(run[over]):
+        a, b = d.index.get_loc(ix.index[0]), d.index.get_loc(ix.index[-1])
+        if jump.iloc[a : b + 2].any():                              # jump[i] is the step from i-1 to i: b+1 is the step out of the run
+            bad.iloc[a : b + 1] = True
+    return bad
+
+
 def assess(readings: pd.DataFrame, th: dict) -> dict | None:
     """One gauge over a window. `readings`: columns time, stage (ft) and flow (cfs), either may be missing; `th`: its flood_thresholds row.
     Returns None without readings or categories; otherwise: reached (highest category held for RUN readings in a row, or None), peak_time and
@@ -52,6 +78,12 @@ def assess(readings: pd.DataFrame, th: dict) -> dict | None:
     if readings.empty or not lv:
         return None
     d = readings.sort_values("time").reset_index(drop=True)
+    bad = implausible(d, th.get("record_stage"))
+    if bad.any():
+        log.warning("%s: %d readings above the record stage left out as a sensor fault (up to %.2f ft, record %.2f ft)", th.get("lid"), int(bad.sum()), d.loc[bad, "stage"].max(), th["record_stage"])
+        d = d[~bad].reset_index(drop=True)
+        if d.empty:
+            return None
     stage = d["stage"] if "stage" in d else pd.Series([None] * len(d))
     flow = d["flow"] if "flow" in d else pd.Series([None] * len(d))
     ranks = pd.Series([rank_of(s, f, lv) for s, f in zip(stage, flow)])

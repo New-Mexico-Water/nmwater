@@ -277,7 +277,7 @@ def flooding_file(con, generated: str) -> tuple[dict, dict] | None:
     out = {"schema_version": SCHEMA_VERSION, "id": "flooding", "generated": generated, "as_of": s["latest_reading"][:10], "window_days": fl.WINDOW_DAYS,
            "source": "NOAA National Weather Service, National Water Prediction Service", **s,
            "definitions": FLOODING_DEFINITIONS, "not_included": FLOODING_NOT_INCLUDED,
-           "method": f"Observed stage at each New Mexico NWS gauge that has flood categories, over the last {fl.WINDOW_DAYS} days, compared with those categories. Nothing is modelled; the readings are provisional."}
+           "method": f"Observed stage at each New Mexico NWS gauge that has flood categories, over the last {fl.WINDOW_DAYS} days, compared with those categories. Readings above a gauge's record stage that start or end with an impossible jump are left out as sensor faults. Nothing is modelled; the readings are provisional."}
     worst = out["gauges"][0]["category"] if out["gauges"] else None
     head = {"as_of": out["as_of"], "checked": s["checked"], "flooding": len(s["gauges"]), "now": sum(1 for g in s["gauges"] if g["current"]), "worst": worst}
     entry = {"id": "flooding", "title": "Recent flooding", "file": "flooding.json", "as_of": out["as_of"], "unit": "gauges", "headline": head, "sources": ["nwps"]}

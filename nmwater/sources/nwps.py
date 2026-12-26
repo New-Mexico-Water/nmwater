@@ -35,7 +35,12 @@ def flood_row(lid: str, uid: str, detail: dict) -> dict | None:
             except (TypeError, ValueError):
                 v = None
             row[f"{c}_{k}"] = v if v is not None and v > -998 else None
-    return row if any(row[f"{c}_{k}"] is not None for c in FLOOD_CATEGORIES for k in ("stage", "flow")) else None
+    if not any(row[f"{c}_{k}"] is not None for c in FLOOD_CATEGORIES for k in ("stage", "flow")):
+        return None
+    # the highest stage the Service lists for this gauge, on its present datum: the yardstick for readings that cannot be right (derived/flooding.py)
+    crests = [x.get("stage") for x in (f.get("crests") or {}).get("historic") or [] if not x.get("olddatum")]
+    row["record_stage"] = max((float(v) for v in crests if isinstance(v, (int, float)) and v > 0), default=None)
+    return row
 
 
 @register
