@@ -1,0 +1,24 @@
+# Wells left out of the groundwater figures (nmwater/derived/groundwater.py): their water level follows their own pump, not the aquifer around them.
+# The Interstate Stream Commission's field comments on these points (getWaterLevels.ashx, read 2026-12-26) mention a turbine, an airline or augmentation pumping
+# ("Augmentation pumping started 10/31/20", "New turbine installation completed today"). In the Roswell basin their winter depth moved by more than 100 ft between winters.
+# NA2 is included on its airline and pumping comments alone.
+reason: pumping well
+wells:
+  - {site_uid: "isc_sevenrivers:151", name: "B"}
+  - {site_uid: "isc_sevenrivers:152", name: "C"}
+  - {site_uid: "isc_sevenrivers:153", name: "E"}
+  - {site_uid: "isc_sevenrivers:154", name: "G"}
+  - {site_uid: "isc_sevenrivers:155", name: "H"}
+  - {site_uid: "isc_sevenrivers:156", name: "I"}
+  - {site_uid: "isc_sevenrivers:157", name: "J"}
+  - {site_uid: "isc_sevenrivers:158", name: "K"}
+  - {site_uid: "isc_sevenrivers:159", name: "L"}
+  - {site_uid: "isc_sevenrivers:160", name: "Q"}
+  - {site_uid: "isc_sevenrivers:161", name: "No.2 Shallow"}
+  - {site_uid: "isc_sevenrivers:162", name: "Alfredo"}
+  - {site_uid: "isc_sevenrivers:164", name: "Bobbies"}
+  - {site_uid: "isc_sevenrivers:167", name: "NA1"}
+  - {site_uid: "isc_sevenrivers:168", name: "NA2"}
+  - {site_uid: "isc_sevenrivers:169", name: "Price"}
+  - {site_uid: "isc_sevenrivers:170", name: "Mateo"}
+  - {site_uid: "isc_sevenrivers:171", name: "Point"}

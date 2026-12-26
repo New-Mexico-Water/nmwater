@@ -31,6 +31,7 @@ update *ARGS:
     uv run nmwater update {{ARGS}}
     uv run python scripts/elephant_butte_fill.py
     uv run python scripts/reservoir_fill.py
+    uv run python scripts/groundwater_method.py
 
 # Phase 1: federal station backbone
 phase1:
