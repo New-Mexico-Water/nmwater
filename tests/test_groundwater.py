@@ -47,3 +47,18 @@ def test_wells_are_placed_in_the_basin_they_stand_in():
 
 def test_drilling_records_are_never_read():
     assert "ose_arcgis" not in gw.SOURCES
+
+
+def test_the_rio_grande_basin_is_divided_and_nothing_of_it_is_lost():
+    from shapely import wkt
+
+    def square(x0, y0, x1, y1):
+        return f"POLYGON(({x0} {y0},{x1} {y0},{x1} {y1},{x0} {y1},{x0} {y0}))"
+    basins = pd.DataFrame({"Basin": ["Rio Grande", "Mimbres"], "geometry_wkt": [square(-107, 33, -106, 36), square(-108, 32, -107, 33)]})
+    huc8 = pd.DataFrame({"huc8": ["13020201", "13020203"], "geometry_wkt": [square(-107, 35, -106, 35.9), square(-107, 33.5, -106, 35)]})
+    out = gw.divide(basins, huc8)
+    assert "Rio Grande" not in set(out.Basin) and "Mimbres" in set(out.Basin)
+    parts = {r.Basin: wkt.loads(r.geometry_wkt) for r in out.itertuples() if r.Basin.startswith("Rio Grande:")}
+    assert abs(sum(g.area for g in parts.values()) - 3.0) < 1e-6
+    sites = pd.DataFrame({"site_uid": ["abq", "socorro"], "lat": [34.8, 34.0], "lon": [-106.5, -106.5]})
+    assert gw.assign_basins(sites, out).to_dict() == {"abq": "Rio Grande: Albuquerque and Belen", "socorro": "Rio Grande: Socorro"}

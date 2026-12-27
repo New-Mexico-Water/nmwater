@@ -5,7 +5,7 @@ A well's winter value is the median of its depth-to-water readings that winter. 
 A positive change is deeper water. There is no statewide level: wells differ in aquifer, depth and land surface.
 
 Left out: readings flagged as taken while pumping or with a foreign substance on the water (USGS), and the pumping wells listed in catalog/groundwater_excluded_wells.yaml.
-`ose_arcgis` depths are one drilling record per well and are never read. Basin boundaries are administrative, not the edges of aquifers.
+The declared Rio Grande basin is divided into reaches (`divide`). `ose_arcgis` depths are one drilling record per well and are never read. Basin boundaries are administrative, not the edges of aquifers.
 """
 
 from __future__ import annotations
@@ -17,7 +17,8 @@ from pathlib import Path
 import pandas as pd
 import yaml
 from shapely import wkt
-from shapely.geometry import Point
+from shapely.geometry import Point, box
+from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
 SOURCES = ("usgs", "isc_sevenrivers")
@@ -28,6 +29,18 @@ STEADY_FT = 1.0                                 # a change no bigger than this i
 NOT_STATIC = re.compile(r"pumping|recently pumped|foreignsubstance|obstruct", re.I)
 EXCLUDED_FILE = Path(__file__).resolve().parents[2] / "catalog" / "groundwater_excluded_wells.yaml"
 BASINS_FILE = Path("reference") / "source=ose_arcgis" / "declared_groundwater_basins.parquet"
+HUC8_FILE = Path("reference") / "source=ose_arcgis" / "nm_sub_basins.parquet"
+
+# The declared "Rio Grande" basin covers much of the state, so it is shown as the reaches hydrologists commonly use, made from HUC8 watersheds; the Albuquerque watershed
+# is cut at San Acacia, where the Middle Rio Grande (Albuquerque) alluvial basin ends and the Socorro reach begins. Ground in none of these watersheds joins the nearest reach.
+DIVIDED = "Rio Grande"
+SAN_ACACIA_LAT = 34.26
+ALBUQUERQUE_HUC = "13020203"
+REACHES = {"Rio Grande: Taos and Chama": ("13020101", "13020102"),
+           "Rio Grande: Española and Santa Fe": ("13020201",),
+           "Rio Grande: Albuquerque and Belen": (ALBUQUERQUE_HUC, "13020202", "13020204", "13020205", "13020206", "13020207"),
+           "Rio Grande: Socorro": ("13020209", "13020210", "13020211", "13030101"),
+           "Rio Grande: San Agustin Plains": ("13020208",)}
 
 
 def last_winter(today: date) -> int:
@@ -63,6 +76,32 @@ def summary(change: pd.Series) -> dict:
             "steady": int((change.abs() <= STEADY_FT).sum())}
 
 
+def divide(basins: pd.DataFrame, huc8: pd.DataFrame) -> pd.DataFrame:
+    """`basins` (Basin, geometry_wkt) with the declared Rio Grande basin replaced by its reaches. `huc8` has huc8 and geometry_wkt."""
+    if DIVIDED not in set(basins["Basin"]):
+        return basins
+    whole = unary_union([wkt.loads(g) for g in basins.loc[basins["Basin"] == DIVIDED, "geometry_wkt"]]).buffer(0)
+    shed = {h: wkt.loads(g).buffer(0) for h, g in zip(huc8["huc8"], huc8["geometry_wkt"])}
+    south = box(-180, -90, 180, SAN_ACACIA_LAT)
+    parts = {}
+    for reach, codes in REACHES.items():
+        shapes = [shed[c] for c in codes if c in shed]
+        parts[reach] = unary_union(shapes) if shapes else Point()
+    if ALBUQUERQUE_HUC in shed:
+        cut = shed[ALBUQUERQUE_HUC].intersection(south)
+        parts["Rio Grande: Albuquerque and Belen"] = parts["Rio Grande: Albuquerque and Belen"].difference(cut)
+        parts["Rio Grande: Socorro"] = unary_union([parts["Rio Grande: Socorro"], cut])
+    parts = {r: g.intersection(whole) for r, g in parts.items()}
+    rest = whole.difference(unary_union(list(parts.values())))
+    for piece in getattr(rest, "geoms", [rest]):
+        if not piece.is_empty and piece.geom_type == "Polygon":
+            near = min((r for r, g in parts.items() if not g.is_empty), key=lambda r: parts[r].distance(piece), default=None)
+            if near:
+                parts[near] = unary_union([parts[near], piece])
+    rows = pd.DataFrame([{"Basin": r, "geometry_wkt": g.wkt} for r, g in parts.items() if not g.is_empty])
+    return pd.concat([basins[basins["Basin"] != DIVIDED], rows], ignore_index=True)
+
+
 def assign_basins(sites: pd.DataFrame, basins: pd.DataFrame) -> pd.Series:
     """The declared basin each site (site_uid, lat, lon) is in; sites outside every basin are left out."""
     shapes = [wkt.loads(g) for g in basins["geometry_wkt"]]
@@ -89,4 +128,5 @@ def read(con, parquet_dir: Path, since_winter: int) -> tuple[pd.DataFrame, pd.Da
                            f"AND o.source IN ({marks}) AND o.datetime_utc >= ?", [*SOURCES, f"{since_winter - 1}-11-01"]).df()
     sites = con.execute(f"SELECT site_uid, source, name, lat, lon, well_depth_m, aquifer FROM sites WHERE source IN ({marks}) AND coalesce(state, 'NM') = 'NM'", list(SOURCES)).df()
     basins = con.execute("SELECT Basin, geometry_wkt FROM read_parquet(?)", [str(parquet_dir / BASINS_FILE)]).df()
-    return readings[readings["site_uid"].isin(sites["site_uid"])], sites, basins
+    huc8 = con.execute("SELECT huc8, geometry_wkt FROM read_parquet(?)", [str(parquet_dir / HUC8_FILE)]).df()
+    return readings[readings["site_uid"].isin(sites["site_uid"])], sites, divide(basins, huc8)
