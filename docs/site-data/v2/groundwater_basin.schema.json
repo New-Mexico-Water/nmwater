@@ -1,0 +1,213 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Groundwater basin",
+ "description": "groundwater/<basin>/groundwater.json: one basin's figures and wells. A positive change is deeper water.",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": 2
+  },
+  "slug": {
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "winter": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "changes": {
+   "type": "object",
+   "properties": {
+    "1": {
+     "type": "object",
+     "properties": {
+      "wells": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "median_ft": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "deeper": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "shallower": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "steady": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "required": [
+      "wells",
+      "median_ft",
+      "deeper",
+      "shallower",
+      "steady"
+     ],
+     "additionalProperties": true
+    },
+    "10": {
+     "type": "object",
+     "properties": {
+      "wells": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "median_ft": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "deeper": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "shallower": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "steady": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "required": [
+      "wells",
+      "median_ft",
+      "deeper",
+      "shallower",
+      "steady"
+     ],
+     "additionalProperties": true
+    }
+   },
+   "required": [
+    "1",
+    "10"
+   ],
+   "additionalProperties": true
+  },
+  "notes": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "wells": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "source": {
+      "enum": [
+       "usgs",
+       "isc_sevenrivers"
+      ]
+     },
+     "lat": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "lon": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "depth_ft": {
+      "type": "number"
+     },
+     "read": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "change_ft": {
+      "type": "object",
+      "properties": {
+       "1": {
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "10": {
+        "type": [
+         "number",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "1",
+       "10"
+      ],
+      "additionalProperties": true
+     },
+     "url": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "winters": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "prefixItems": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "minItems": 2,
+       "maxItems": 2
+      }
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "source",
+     "lat",
+     "lon",
+     "depth_ft",
+     "read",
+     "change_ft",
+     "url",
+     "winters"
+    ],
+    "additionalProperties": true
+   }
+  }
+ },
+ "required": [
+  "schema_version",
+  "slug",
+  "name",
+  "winter",
+  "changes",
+  "notes",
+  "wells"
+ ],
+ "additionalProperties": true
+}

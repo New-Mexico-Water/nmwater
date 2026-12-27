@@ -4,6 +4,7 @@
   manifest.json          what is in the bundle: producer, generated, data_through, every river's entry, headlines
   rivers/<slug>/...      see river.py
   precipitation/, snow/, reservoirs/, geo/   see precip.py, snow.py, reservoirs.py, geo.py
+  groundwater/                               see groundwater.py; only with --groundwater
 
 The tree is built in a temporary directory and swapped in at the end, so a failed or interrupted run leaves the
 previous bundle in place. With --river, only those rivers are rebuilt and the others are kept.
@@ -21,15 +22,15 @@ from pathlib import Path
 
 from ..derived import reservoirs as rv
 from ..derived import river_flow as rf
-from . import meta as rs
 from ..derived import river_watershed as rw
-from . import SCHEMA_VERSION
-from . import geo
+from . import SCHEMA_VERSION, geo
+from . import meta as rs
+from .groundwater import export_groundwater
 from .precip import export_precip
-from .snow import export_snow
 from .reservoirs import export_reservoirs
-from .statewide import export_statewide
 from .river import clean, export_river
+from .snow import export_snow
+from .statewide import export_statewide
 
 log = logging.getLogger("nmwater.site")
 
@@ -96,7 +97,7 @@ def refresh_statewide(con, out: Path, grids: Path, snow_cache: Path, csv: bool =
 
 def export(db: Path, out: Path, root: Path, grids: Path, cache: Path, rivers: list[str] | None = None, config: dict | None = None,
            river_notes: dict | None = None, exclusions: list[dict] | None = None, descriptions: dict | None = None,
-           social: bool = True, csv: bool = True) -> tuple[list[dict], list[str]]:
+           social: bool = True, csv: bool = True, groundwater: bool = False) -> tuple[list[dict], list[str]]:
     """Returns (manifest entries written, rivers that failed)."""
     import duckdb
 
@@ -151,6 +152,7 @@ def export(db: Path, out: Path, root: Path, grids: Path, cache: Path, rivers: li
         shared_geo = geo.write_shared(tmp, grids)
         precipitation = export_precip(con, tmp, tmp / "rivers", grids, grids / "wbd", generated, csv)
         snow = export_snow(con, tmp, tmp / "rivers", cache.parents[2], generated, csv)
+        wells = export_groundwater(con, tmp, cache.parents[2], generated, csv) if groundwater else None      # off until the pages are approved for publishing
         res = export_reservoirs(con, tmp, tmp / "rivers", generated, csv)
         reservoirs, res_frames = res if res else (None, {})
         statewide = export_statewide(tmp, res_frames, rv.load_registry(), generated, csv, con, grids, cache.parents[2] / "derived" / "statewide_snow_daily.parquet")      # next to the other derived series
@@ -160,6 +162,7 @@ def export(db: Path, out: Path, root: Path, grids: Path, cache: Path, rivers: li
                     "data_through": as_of, "site": {"name": site["name"]}, "license": rs.license_block(site),
                     "rivers": entries, "geo": shared_geo, **({"precipitation": precipitation} if precipitation else {}),
                     **({"snow": snow} if snow else {}),
+                    **({"groundwater": wells} if wells else {}),
                     **({"reservoirs": reservoirs} if reservoirs else {}), **({"statewide": statewide} if statewide else {}),
                     "headlines": {"rivers": {"total": len(entries), "rated": len(rated),
                                              "with_segment_below_normal": sum(1 for e in rated if e["segments_below_normal"])}}}

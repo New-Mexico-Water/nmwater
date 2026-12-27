@@ -618,6 +618,53 @@ def files_problems(root: Path) -> list[str]:
     return out
 
 
+def groundwater_problems(root: Path, man: dict) -> list[str]:
+    """The groundwater section: files against their schemas, and what a schema cannot say (counts add up, a median needs enough wells, the map and the index agree)."""
+    block = man.get("groundwater")
+    if not block:
+        return []
+    base = root / block["path"]
+    ip = base / block["files"]["index"]
+    if not ip.exists():
+        return [f"groundwater: {ip} is missing"]
+    idx = json.loads(ip.read_text())
+    out = _validate(idx, "groundwater_index", "groundwater/index.json")
+    if out:
+        return out
+    slugs = [b["slug"] for b in idx["basins"]]
+    if len(set(slugs)) != len(slugs) or len(slugs) != block["basins"]:
+        out.append("groundwater: basin slugs repeat or do not match the manifest count")
+    if sum(b["read"] for b in idx["basins"]) != block["wells"]:
+        out.append("groundwater: the basins' wells do not add up to the manifest count")
+    gp = base / block["files"]["basins"]
+    if not gp.exists():
+        out.append(f"groundwater: {gp} is missing")
+    else:
+        fc = json.loads(gp.read_text())
+        out += _validate(fc, "geojson", "groundwater/basins.geojson")
+        if sorted(f["properties"]["slug"] for f in fc["features"]) != sorted(slugs):
+            out.append("groundwater: basins.geojson and the index list different basins")
+    out += [f"groundwater: town {t['name']!r} is in a basin the index does not list" for t in idx["towns"] if t["basin"] not in slugs][:5]
+    for b in idx["basins"]:
+        w = f"groundwater/{b['slug']}"
+        f = base / b["slug"] / "groundwater.json"
+        if not f.exists():
+            out.append(f"{w}: groundwater.json is missing")
+            continue
+        d = json.loads(f.read_text())
+        bad = _validate(d, "groundwater_basin", f"{w}/groundwater.json")
+        if bad:
+            out += bad
+            continue
+        if d["changes"] != b["changes"] or len(d["wells"]) != b["read"]:
+            out.append(f"{w}: index.json and groundwater.json disagree")
+        for k, c in b["changes"].items():
+            if c["deeper"] + c["shallower"] + c["steady"] != c["wells"] or (c["median_ft"] is None) != (c["wells"] < idx["min_wells"]):
+                out.append(f"{w}: the {k}-winter figures do not add up")
+    out += [f"groundwater: directory {p.name} is not listed in the index" for p in sorted(base.iterdir()) if p.is_dir() and p.name not in set(slugs)]
+    return out
+
+
 def validate_bundle(root: Path) -> list[str]:
     """Problems found in the bundle at root (an empty list means it conforms)."""
     try:
@@ -632,6 +679,7 @@ def validate_bundle(root: Path) -> list[str]:
     problems += _validate(man, "manifest", "manifest.json")
     problems += precip_problems(root, man)
     problems += snow_problems(root, man)
+    problems += groundwater_problems(root, man)
     problems += geo_problems(root, man)
     problems += reservoir_problems(root, man)
     problems += statewide_problems(root, man)

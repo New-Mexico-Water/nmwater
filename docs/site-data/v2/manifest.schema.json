@@ -4,6 +4,7 @@
  "description": "manifest.json: what the bundle holds. Dates are ISO 8601.",
  "type": "object",
  "properties": {
+  "groundwater": {"type": "object", "properties": {"path": {"type": "string"}, "basins": {"type": "integer", "minimum": 0}, "wells": {"type": "integer", "minimum": 0}, "winter": {"type": "integer", "minimum": 0}, "files": {"type": "object", "properties": {"index": {"type": "string"}, "basins": {"type": "string"}, "csv": {"type": "array", "items": {"type": "string"}}}, "required": ["index", "basins", "csv"], "additionalProperties": true}}, "required": ["path", "basins", "wells", "winter", "files"], "additionalProperties": true, "description": "The groundwater section; absent until it is published."},
   "schema_version": {
    "const": 2
   },

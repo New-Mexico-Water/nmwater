@@ -1,0 +1,337 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Groundwater index",
+ "description": "groundwater/index.json: basins, totals, towns and what is missing.",
+ "type": "object",
+ "properties": {
+  "schema_version": {
+   "const": 2
+  },
+  "generated": {
+   "type": "string"
+  },
+  "winter": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "back": {
+   "type": "array",
+   "items": {
+    "type": "integer",
+    "minimum": 0
+   }
+  },
+  "min_wells": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "steady_ft": {
+   "type": "number"
+  },
+  "totals": {
+   "type": "object",
+   "properties": {
+    "1": {
+     "type": "object",
+     "properties": {
+      "wells": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "median_ft": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "deeper": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "shallower": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "steady": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "required": [
+      "wells",
+      "median_ft",
+      "deeper",
+      "shallower",
+      "steady"
+     ],
+     "additionalProperties": true
+    },
+    "10": {
+     "type": "object",
+     "properties": {
+      "wells": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "median_ft": {
+       "type": [
+        "number",
+        "null"
+       ]
+      },
+      "deeper": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "shallower": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "steady": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "required": [
+      "wells",
+      "median_ft",
+      "deeper",
+      "shallower",
+      "steady"
+     ],
+     "additionalProperties": true
+    }
+   },
+   "required": [
+    "1",
+    "10"
+   ],
+   "additionalProperties": true
+  },
+  "notes": {
+   "type": "object",
+   "properties": {
+    "method": {
+     "type": "string"
+    },
+    "boundaries": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "method",
+    "boundaries"
+   ],
+   "additionalProperties": true
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "url"
+    ],
+    "additionalProperties": true
+   }
+  },
+  "missing": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "agency": {
+      "type": "string"
+     },
+     "newest": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "agency",
+     "newest"
+    ],
+    "additionalProperties": true
+   }
+  },
+  "towns": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "basin": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "basin"
+    ],
+    "additionalProperties": true
+   }
+  },
+  "basins": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+     },
+     "name": {
+      "type": "string"
+     },
+     "read": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "changes": {
+      "type": "object",
+      "properties": {
+       "1": {
+        "type": "object",
+        "properties": {
+         "wells": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "median_ft": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "deeper": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "shallower": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "steady": {
+          "type": "integer",
+          "minimum": 0
+         }
+        },
+        "required": [
+         "wells",
+         "median_ft",
+         "deeper",
+         "shallower",
+         "steady"
+        ],
+        "additionalProperties": true
+       },
+       "10": {
+        "type": "object",
+        "properties": {
+         "wells": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "median_ft": {
+          "type": [
+           "number",
+           "null"
+          ]
+         },
+         "deeper": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "shallower": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "steady": {
+          "type": "integer",
+          "minimum": 0
+         }
+        },
+        "required": [
+         "wells",
+         "median_ft",
+         "deeper",
+         "shallower",
+         "steady"
+        ],
+        "additionalProperties": true
+       }
+      },
+      "required": [
+       "1",
+       "10"
+      ],
+      "additionalProperties": true
+     }
+    },
+    "required": [
+     "slug",
+     "name",
+     "read",
+     "changes"
+    ],
+    "additionalProperties": true
+   }
+  },
+  "files": {
+   "type": "object",
+   "properties": {
+    "index": {
+     "type": "string"
+    },
+    "basins": {
+     "type": "string"
+    },
+    "csv": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "required": [
+    "index",
+    "basins",
+    "csv"
+   ],
+   "additionalProperties": true
+  },
+  "beta": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Shown with a Beta tag on the groundwater pages; null once they are no longer in beta."
+  }
+ },
+ "required": [
+  "schema_version",
+  "generated",
+  "winter",
+  "back",
+  "min_wells",
+  "steady_ft",
+  "totals",
+  "notes",
+  "sources",
+  "missing",
+  "towns",
+  "basins",
+  "files"
+ ],
+ "additionalProperties": true
+}

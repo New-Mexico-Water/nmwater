@@ -1,0 +1,17 @@
+# What the groundwater pages say beside their figures (nmwater/site/groundwater.py). Basins are named by their slug.
+# `missing`: agencies whose readings reached us through the NMWDI hub, which has stopped (newest reading held, checked 2026-12-11; issues #11 and #48).
+# Remove an agency here when its readings return.
+# Shown with a "Beta" tag on every groundwater page; delete the line to drop the tag.
+beta: "These readings are still being checked. The pages are new, so figures may be corrected. Check the source before relying on a number."
+missing:
+  - {agency: "Pecos Valley Artesian district", newest: "2025-06", basins: [roswell]}
+  - {agency: "Bernalillo County", newest: "2025-05", basins: [rio-grande-albuquerque-and-belen]}
+  - {agency: "San Acacia reach", newest: "2025-03", basins: [rio-grande-socorro]}
+  - {agency: "City of Albuquerque", newest: "2025-02", basins: [rio-grande-albuquerque-and-belen]}
+  - {agency: "Elephant Butte Irrigation District", newest: "2024-09", basins: [lower-rio-grande]}
+  - {agency: "EBWPC", newest: "2024-04", basins: []}
+  - {agency: "State Engineer, Roswell", newest: "2020-03", basins: [roswell]}
+seven_rivers: "The Seven Rivers wells are read on irregular visits, so we can't supply up-to-the-minute or up-to-the-day readings. Check the date beside each reading."
+basins:
+  roswell:
+    - "Part of this network is a well field that pumps artesian water into the Pecos River. The pumping wells are left out, but pumping can still lower the water in wells near them, and the wells here sit in one small part of the basin."

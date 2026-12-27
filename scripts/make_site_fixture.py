@@ -29,6 +29,31 @@ def cut_snow_rivers(base: Path, have: set[str]) -> None:
         f.write_text(json.dumps(o, separators=(",", ":"), ensure_ascii=False))
 
 
+FIXTURE_BASINS = ["roswell", "mimbres", "rio-grande-albuquerque-and-belen", "rio-grande-taos-and-chama", "cloverdale"]          # a note-heavy one, a plain one, two reaches, an empty one
+
+
+def cut_groundwater(src: Path, dst: Path, man: dict) -> None:
+    """Copy the groundwater section into the fixture at `dst` with a few basins only, and set `man['groundwater']`."""
+    block = dict(man["groundwater"])
+    base, out = src / block["path"], dst / block["path"]
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    idx = json.loads((base / "index.json").read_text())
+    idx["basins"] = [b for b in idx["basins"] if b["slug"] in FIXTURE_BASINS]
+    have = {b["slug"] for b in idx["basins"]}
+    idx["towns"] = [t for t in idx["towns"] if t["basin"] in have]
+    idx["files"]["csv"] = block["files"]["csv"] = []
+    fc = json.loads((base / "basins.geojson").read_text())
+    fc["features"] = [f for f in fc["features"] if f["properties"]["slug"] in have]
+    for name, o in (("index.json", idx), ("basins.geojson", fc)):
+        (out / name).write_text(json.dumps(o, separators=(",", ":"), ensure_ascii=False))
+    for sl in have:
+        shutil.copytree(base / sl, out / sl)
+    block.update(basins=len(have), wells=sum(b["read"] for b in idx["basins"]))
+    man["groundwater"] = block
+
+
 def main(src: Path, dst: Path, slugs: list[str]) -> int:
     man = json.loads((src / "manifest.json").read_text())
     keep = [e for e in man["rivers"] if e["slug"] in slugs]
@@ -90,6 +115,8 @@ def main(src: Path, dst: Path, slugs: list[str]) -> int:
         o["files"]["csv"] = []
         f.write_text(json.dumps(o, separators=(",", ":"), ensure_ascii=False))
         sw["files"]["csv"] = []
+    if man.get("groundwater"):
+        cut_groundwater(src, dst, man)
     man["rivers"] = keep
     rated = [e for e in keep if e["segments_rated"]]
     man["headlines"] = {"rivers": {"total": len(keep), "rated": len(rated),

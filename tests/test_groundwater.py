@@ -62,3 +62,22 @@ def test_the_rio_grande_basin_is_divided_and_nothing_of_it_is_lost():
     assert abs(sum(g.area for g in parts.values()) - 3.0) < 1e-6
     sites = pd.DataFrame({"site_uid": ["abq", "socorro"], "lat": [34.8, 34.0], "lon": [-106.5, -106.5]})
     assert gw.assign_basins(sites, out).to_dict() == {"abq": "Rio Grande: Albuquerque and Belen", "socorro": "Rio Grande: Socorro"}
+
+
+def test_the_bundle_section_conforms_and_hides_the_winter_under_way(tmp_path, monkeypatch):
+    import json
+
+    from nmwater.site import groundwater as site
+    from nmwater.site.schema import groundwater_problems
+
+    square = "POLYGON((-108 32,-107 32,-107 33,-108 33,-108 32))"
+    sites = pd.DataFrame({"site_uid": [f"usgs:{i}" for i in range(5)], "source": "usgs", "name": [f"w{i}" for i in range(5)], "lat": 32.5, "lon": -107.5,
+                          "well_depth_m": None, "aquifer": None})
+    rows = [(f"usgs:{i}", t, 50 + i + up, None) for i in range(5) for t, up in (("2025-01-05", 0), ("2026-01-05", 2), ("2026-12-05", 99))]
+    basins = pd.DataFrame({"Basin": ["Mimbres"], "geometry_wkt": [square]})
+    monkeypatch.setattr(gw, "read", lambda con, d, since: (_r(rows), sites, basins))
+    block = site.export_groundwater(None, tmp_path, tmp_path, "2026-12-27T00:00:00Z", today=date(2026, 12, 27))
+    assert block["winter"] == 2026 and block["wells"] == 5
+    assert groundwater_problems(tmp_path, {"groundwater": block}) == []
+    d = json.loads((tmp_path / "groundwater" / "mimbres" / "groundwater.json").read_text())
+    assert d["changes"]["1"]["median_ft"] == 2.0 and all(w["winters"][-1][0] == 2026 for w in d["wells"])

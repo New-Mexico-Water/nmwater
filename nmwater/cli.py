@@ -732,6 +732,7 @@ def export_site_data(
     out: Optional[Path] = typer.Option(None, "--out", help="Bundle directory (default: <repo>/dist/site-data)"),
     no_social: bool = typer.Option(False, "--no-social", help="skip the 1200x630 share images"),
     no_csv: bool = typer.Option(False, "--no-csv", help="skip the CSV downloads (small test bundles)"),
+    groundwater: bool = typer.Option(False, "--groundwater/--no-groundwater", help="include the groundwater section (not yet published)"),
     statewide_only: bool = typer.Option(False, "--statewide-only", help="only recompute the statewide drought, temperature, snowpack and flow files in the existing bundle (about 2 minutes)"),
     validate: bool = typer.Option(True, "--validate/--no-validate", help="check every file against docs/site-data/v2 schemas"),
     config: Optional[Path] = typer.Option(None, "--config", help="default: <repo>/config/river_reports.yaml"),
@@ -772,7 +773,7 @@ def export_site_data(
     entries, failed = export(s.duckdb_path, out, PROJECT_ROOT, s.data_dir / "grids",
                              s.parquet_dir / "reference" / "source=river_reports" / "huc8_climate.parquet", rivers=river, config=cfg,
                              river_notes=load("river_notes.yaml", {}), exclusions=load("river_exclusions.yaml", []),
-                             descriptions=load("river_descriptions.yaml", {}), social=not no_social, csv=not no_csv)
+                             descriptions=load("river_descriptions.yaml", {}), social=not no_social, csv=not no_csv, groundwater=groundwater)
     console.print(f"[green]{len(entries)} rivers in {out}[/green]" + (f"; [red]{len(failed)} failed: {', '.join(failed)}[/red]" if failed else ""))
     if validate:
         from .site.schema import validate_bundle
