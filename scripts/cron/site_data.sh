@@ -74,7 +74,7 @@ if ! catalog_ok; then
   "$UV" run nmwater catalog build || status=1
   catalog_ok || status=1
 fi
-if "$UV" run nmwater export-site-data; then
+if "$UV" run nmwater export-site-data --groundwater; then
   if [ "$PUBLISH" = 1 ]; then
     "$ROOT/scripts/cron/publish_site_data.sh" "$ROOT/dist/site-data" || status=1
   fi

@@ -171,7 +171,8 @@ sources:
 
   isc_sevenrivers:
     # the chemistry API has no date filter: every request returns a series' whole history (2,774 requests, ~23 min, nothing new most nights). Water levels take a start date.
-    update: {kinds: [levels], revise_kinds: [levels, chemistry], stale_after_days: 45}      # visits are irregular: gaps up to 28 days since 2021
+    # visits are irregular: gaps up to 28 days since 2021. Readings can reach the server months late (March to August 2026 arrived after our look-back had passed them), hence the deep look-back.
+    update: {kinds: [levels], revise_kinds: [levels, chemistry], stale_after_days: 45, deep_margin_days: 400}
     concurrency: 2
     base_url: https://nmisc-wf.gladata.com/api
 
