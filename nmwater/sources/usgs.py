@@ -83,6 +83,22 @@ def parse_rdb(text: str) -> pd.DataFrame:
     return pd.concat(blocks, ignore_index=True)
 
 
+# field qualifiers that say the water level was not at rest
+NOT_AT_REST = r"(?i)pumping|recently pumped|foreignsubstance|obstruct"
+
+
+def one_per_time(obs: pd.DataFrame) -> pd.DataFrame:
+    """One row per site, parameter and time. USGS often holds several field readings under one timestamp (some dates carry no time of day), and the archive keeps one per time:
+    take a reading at rest over one flagged as pumping or obstructed, then the middle value of those left, so the choice does not depend on the order they arrived in."""
+    key = ["site_uid", "source_param", "datetime_utc"]
+    if not obs.duplicated(key).any():
+        return obs
+    d = obs.assign(_flag=obs["qualifier"].fillna("").str.contains(NOT_AT_REST))
+    d = d[d["_flag"] == d.groupby(key)["_flag"].transform("min")].sort_values([*key, "value"], kind="stable")
+    g = d.groupby(key)
+    return d[g.cumcount() == (g["value"].transform("size") - 1) // 2].drop(columns="_flag").sort_index()
+
+
 @register
 class USGS(Source):
     name = "usgs"
@@ -477,6 +493,8 @@ class USGS(Source):
         else:
             return None
         out = out[out["value"].notna() & out["datetime_utc"].notna()]
+        if collection == "field-measurements":
+            out = one_per_time(out)
         return self.xw.apply(out, self.name)
 
     # ---- continuous (15-min) -------------------------------------------------------

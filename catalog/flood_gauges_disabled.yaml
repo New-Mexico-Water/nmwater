@@ -12,8 +12,9 @@ gauges:
   - nwps_id: nwps:MNRC2
     name: Mancos River near Mancos, Colorado
     since: 2026-11-21
-    review: 2026-12-05
+    review: 2027-01-13
     reason: >-
+      Still off on 2026-12-30: the Weather Service lists the gauge as out of service and sends no readings.
       After the 30 October flood (peak 8.77 ft) the stage did not return to its summer level of 3.3 to 3.7 ft but has stayed at 6.2 to 6.7 ft for three weeks, above the minor flood
       stage of 6.0 ft, with readings as low as 1.3 ft at the flood. The Weather Service's own forecast for the gauge on 21 November was 4 ft and 51 cfs against an observed
       6.4 ft and 1,110 cfs. A river at about 50 cfs does not read 1,100 cfs for weeks: the sensor or its datum probably moved in the flood. Not yet confirmed with the Weather Service.
