@@ -8,6 +8,7 @@ Per-source policy, under `update:` in config/sources.yaml:
   known_stale: "reason"   a source already known to be behind: shown, with the reason, and not counted as a failure; remove it when the source is fixed
   window_days: N          the provider keeps only this many days (a rolling window): a gap longer than this between two fetches loses data for good
   deep_margin_days: N     look back this far on a deep revision run (every DEEP_EVERY_DAYS days), for sources that load old records late
+  full_reread_kinds: [..] kinds read again from the start on a deep revision run, for sources that add or correct records of any year
 Sources with `skip: true` are not checked: they are not fetched.
 """
 
@@ -90,6 +91,12 @@ def _state(path: Path) -> dict:
         return json.loads(path.read_text())
     except (OSError, ValueError):
         return {}
+
+
+def full_reread(policy: dict, deep: bool) -> list[str]:
+    """The kinds a source reads again from the start on this run (`full_reread_kinds`, deep runs only): for providers that add or correct readings of any year, which no
+    look-back can cover."""
+    return list(policy.get("full_reread_kinds") or []) if deep else []
 
 
 def deep_due(state_path: Path, today: date, every_days: int = DEEP_EVERY_DAYS) -> bool:

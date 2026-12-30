@@ -8,6 +8,7 @@
 #   known_stale: "reason"        a source already known to be behind: shown with its reason and not counted as a failure
 #   window_days: N               the provider keeps only this many days: a longer gap between two fetches loses data for good
 #   deep_margin_days: N          the look-back on a deep run (every 28 days), for sources that load old records late
+#   full_reread_kinds: [..]      kinds read again from the start on a deep run
 # See nmwater/core/freshness.py.
 defaults:
   concurrency: 2
@@ -17,7 +18,9 @@ defaults:
 
 sources:
   usgs:
-    update: {kinds: [daily, gwlevels, peaks, measurements, continuous]}   # continuous is opt-in for plain fetch
+    # continuous is opt-in for plain fetch. USGS adds and corrects field water levels of any year (333 missing and 619 changed within four months of the first download, checked
+    # 2026-12-30), so the deep run reads them all again: about 180 requests.
+    update: {kinds: [daily, gwlevels, peaks, measurements, continuous], full_reread_kinds: [gwlevels]}
     # Measured 2026-09-13 with a registered key: x-ratelimit-limit = 1000 requests/hour.
     # 2 workers x 4 s spacing sustains ~900/hour and never trips the limit. The retry layer
     # still backs off on 429. Legacy WaterServices (bulk RDB) is not metered this way.

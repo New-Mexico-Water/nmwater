@@ -410,6 +410,14 @@ def update(
         # a source shorten its own revision window (PRISM).
         status, summ, run_id, fnote = _fetch_one(ctx, name, sd, None, None, None, False, kinds, verbose,
                                                  extra={"revise": revising, "routine": not revising})
+        again = fr.full_reread(st.source_config(name).options.get("update") or {}, deep)
+        if again and status != "skipped":
+            # no start date and no archived responses: every year is asked for again, and compaction keeps the newer of two copies of a reading
+            status2, summ2, _, note2 = _fetch_one(ctx, name, None, None, None, None, True, again, verbose)
+            if status2 != "ok" and status == "ok":
+                status, fnote = status2, f"full re-read of {', '.join(again)}: {note2 or status2}"
+            if summ and summ2:
+                summ.add(summ2)
         r.fetch_seconds = round(time.monotonic() - t0, 1)
         r.status, r.notes = status, fnote or note
         if summ:
