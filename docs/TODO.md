@@ -394,9 +394,23 @@ Readings for March to August 2026 (115 of them, 20 wells) reached the server aft
 
 USGS field water levels were compared with USGS on 2026-12-30: 333 readings were missing, all recovered by a full re-read, which the deep run now repeats every 28 days (`full_reread_kinds`).
 
-**Open:** USGS holds more than one value under a single timestamp at 1,061 timestamps (206 wells), and the archive keeps one of them, not necessarily the static reading. On the pages this moved 7 wells' one-winter change and 2 ten-winter changes, none by more than 1 ft (checked 2026-12-30).
+USGS field readings sharing a timestamp: since 2026-12-30 one at rest is kept over a pumping one.
 
-**Open:** USGS daily recorder levels, and other sources (river flow, reservoirs), have not been compared with their full history, so late readings may be missing.
+### D11. Gaps against the providers' own history (re-read from 2024-01-01 on 2026-12-30, up to 2026-12-19)
+Nothing below is fetched into the archive yet.
+
+| Source | Missing | Value differs | Note |
+|---|---|---|---|
+| usace_cwms | 770,092 | 2,281 | 15-minute stage and discharge at Canyon City, San Marcial, Cañon del Uta and Avalon DS, January 2024 to 13 August 2026; Caballo storage from May 2025; a hole on 16-18 October 2026 at most dams |
+| usgs daily | 11,702 | 14,512 | mostly April to November 2026, recorder wells and streamflow |
+| usbr_hydrodata | 212 | 6,340 | |
+| ose_meas | 8 | 535 | |
+| nrcs daily | 446 | 189 | |
+| ibwc daily | 0 | 0 | |
+
+Not checked: codwr (the server refused 2,001 of its requests), usbr_rise (the scratch copy had no catalog), 15-minute USGS data, anything before 2024.
+
+**Open:** do not backfill usace_cwms before explaining the Elephant Butte values it now sends for 9-13 October 2026: elevation 2939.28 ft where the archive holds about 4295, and storage 0 where it holds about 92,000. A backfill would replace ours.
 
 ## E. Deferred by agreement
 **Issues:** [#52](https://github.com/New-Mexico-Water/nmwater/issues/52), [#53](https://github.com/New-Mexico-Water/nmwater/issues/53), [#54](https://github.com/New-Mexico-Water/nmwater/issues/54), [#55](https://github.com/New-Mexico-Water/nmwater/issues/55), [#56](https://github.com/New-Mexico-Water/nmwater/issues/56)
