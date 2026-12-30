@@ -392,7 +392,11 @@ Readings for March to August 2026 (115 of them, 20 wells) reached the server aft
 
 **Open:** nothing from the shallow wells after 2 September 2026 on the server (checked 2026-12-28). It may only be late, as above.
 
-**Open:** other sources have not been compared with their full history, so readings added or corrected further back than each look-back may be missing.
+USGS field water levels were compared with USGS on 2026-12-30: 333 readings were missing, all recovered by a full re-read, which the deep run now repeats every 28 days (`full_reread_kinds`).
+
+**Open:** USGS holds more than one value under a single timestamp at 1,061 timestamps (206 wells), and the archive keeps one of them, not necessarily the static reading. On the pages this moved 7 wells' one-winter change and 2 ten-winter changes, none by more than 1 ft (checked 2026-12-30).
+
+**Open:** USGS daily recorder levels, and other sources (river flow, reservoirs), have not been compared with their full history, so late readings may be missing.
 
 ## E. Deferred by agreement
 **Issues:** [#52](https://github.com/New-Mexico-Water/nmwater/issues/52), [#53](https://github.com/New-Mexico-Water/nmwater/issues/53), [#54](https://github.com/New-Mexico-Water/nmwater/issues/54), [#55](https://github.com/New-Mexico-Water/nmwater/issues/55), [#56](https://github.com/New-Mexico-Water/nmwater/issues/56)
