@@ -51,6 +51,11 @@ if ! timeout 900 "$UV" run nmwater fetch nwps; then
   status=1
 else
   # every fetch adds about 250 small files; merging them takes 3 seconds and keeps the store (and the next query) small
+  # gauges whose high readings need USGS to agree (catalog/flood_gauges_disabled.yaml). A failure here only means those readings are not announced.
+  SITES=$("$UV" run python -c 'from nmwater.derived.flooding import confirmations; print(" ".join(u.split(":", 1)[1] for u in confirmations().values()))')
+  for site in $SITES; do
+    timeout 300 "$UV" run nmwater fetch usgs --kind continuous --site "$site" --since "$(date -u -d '2 days ago' +%F)" --refresh || echo "$(date -Is) fetching USGS $site failed; carrying on"
+  done
   timeout 300 "$UV" run nmwater compact nwps || echo "$(date -Is) compacting the NWS files failed; carrying on"
   ARGS=()
   [ "$DRY" = 0 ] && ARGS+=(--publish --redeploy)

@@ -28,3 +28,10 @@ gauges:
       The sensor has sent repeated spikes of 30 to 34 ft since 14 December, against a record stage of 16.5 ft and a normal level of about 4 ft. On 23 December at 22:00 Mountain the stage
       went from 4.08 to 32.83 ft in 15 minutes and back again, and the site announced a major flood peaking at 33.85 ft. USGS (station 09364500) has removed those readings from its
       record; the Weather Service feed still carries them.
+
+# Gauges whose high readings (at or above the lowest flood stage) count only when the USGS gauge at the same spot shows the same stage at the same time. For a sensor that has
+# sent false readings. The hourly job fetches these USGS stations. While USGS is down or behind, a high reading here is not announced.
+confirm_with_usgs:
+  - nwps_id: nwps:ARFN5
+    usgs_id: usgs:09364500
+    since: 2026-12-30

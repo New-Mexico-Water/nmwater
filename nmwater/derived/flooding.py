@@ -113,6 +113,7 @@ def read(con, now: pd.Timestamp, days: int = WINDOW_DAYS) -> tuple[pd.DataFrame,
     if th.empty:
         return th, pd.DataFrame(columns=["site_uid", "time", "stage", "flow"])
     since = (now - pd.Timedelta(days=days)).to_pydatetime()
+    confirm = confirmations()
     obs = con.execute("""
         SELECT site_uid, datetime_utc AS time,
                max(CASE WHEN variable = 'stage' THEN value END) AS stage,
@@ -121,7 +122,39 @@ def read(con, now: pd.Timestamp, days: int = WINDOW_DAYS) -> tuple[pd.DataFrame,
         WHERE source = 'nwps' AND site_uid IN (SELECT site_uid FROM flood_thresholds) AND variable IN ('stage', 'discharge') AND datetime_utc >= ?
         GROUP BY 1, 2""", [since]).df()
     obs["time"] = pd.to_datetime(obs["time"], utc=True)
+    for r in th.to_dict("records"):
+        lv = [level for _, level, kind in levels(r) if kind == "stage"]
+        if r["site_uid"] not in confirm or not lv:
+            continue
+        usgs = con.execute("""SELECT datetime_utc AS time, max(value) AS stage FROM observations_clean
+            WHERE site_uid = ? AND variable = 'stage' AND "interval" <> 'daily' AND datetime_utc >= ? GROUP BY 1""", [confirm[r["site_uid"]], since]).df()
+        usgs["time"] = pd.to_datetime(usgs["time"], utc=True)
+        mine = obs["site_uid"] == r["site_uid"]
+        bad = unconfirmed(obs[mine], usgs, min(lv))
+        if bad.any():
+            log.warning("%s: %d high readings left out because USGS does not show them (up to %.2f ft)", r.get("lid"), int(bad.sum()), obs.loc[bad.index[bad], "stage"].max())
+            obs.loc[bad.index[bad], ["stage", "flow"]] = float("nan")          # blanked, not dropped: readings either side must not become "in a row"
     return th, obs
+
+
+CONFIRM_FT = 0.5                                    # the two feeds relay one sensor and differ by under 0.1 ft on ordinary readings
+
+
+def confirmations(path: Path | None = None) -> dict[str, str]:
+    """{nwps site_uid: usgs site_uid} for the gauges whose high readings count only when USGS shows them too (the `confirm_with_usgs` list in the same file)."""
+    path = path or DISABLED_FILE
+    try:
+        return {g["nwps_id"]: g["usgs_id"] for g in (yaml.safe_load(path.read_text()) or {}).get("confirm_with_usgs") or []}
+    except FileNotFoundError:
+        return {}
+
+
+def unconfirmed(nws: pd.DataFrame, usgs: pd.DataFrame, level: float) -> pd.Series:
+    """True for the NWS readings (time, stage) at or above `level` for which USGS has no stage at the same time within CONFIRM_FT. No USGS readings confirms nothing."""
+    seen = dict(zip(pd.to_datetime(usgs["time"], utc=True), usgs["stage"]))
+    other = pd.to_datetime(nws["time"], utc=True).map(seen).astype(float)
+    stage = pd.to_numeric(nws["stage"], errors="coerce")
+    return (stage >= level) & ~((stage - other).abs() <= CONFIRM_FT)
 
 
 DISABLED_FILE = Path(__file__).resolve().parents[2] / "catalog" / "flood_gauges_disabled.yaml"
